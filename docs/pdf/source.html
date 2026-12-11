@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>출시전검 | 제1회 소프트웨어융합대학 학술제 결과물</title>
+<meta name="author" content="황예성, 진영선, 배소현">
+<style>
+  @page { size: A4; margin: 0; }
+  :root { --ink: #16263d; --muted: #465d78; --line: #d9e5f2; --accent: #215bcc; --raised: #eef6ff; --page: #f9fcff; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: "Noto Sans KR", "Malgun Gothic", sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { position: relative; width: 210mm; height: 297mm; padding: 15mm 15mm 0; background: var(--page); page-break-after: always; overflow: hidden; }
+  .page:last-child { page-break-after: auto; }
+  .running { display: flex; justify-content: space-between; font-size: 8pt; color: var(--muted); padding-bottom: 3mm; border-bottom: 1px solid var(--line); }
+  .running b { color: var(--accent); font-weight: 700; }
+  .foot { position: absolute; left: 15mm; right: 15mm; bottom: 10mm; display: flex; justify-content: space-between; font-size: 7.5pt; color: var(--muted); padding-top: 3mm; border-top: 1px solid var(--line); }
+  h1 { margin: 9mm 0 2mm; font-size: 30pt; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; }
+  h1.cover { font-size: 42pt; color: var(--ink); }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lead { margin: 0 0 1.5mm; font-size: 15pt; font-weight: 700; letter-spacing: -.02em; }
+  .sub { margin: 0 0 6mm; font-size: 9.5pt; color: var(--muted); }
+  h2 { margin: 6mm 0 2mm; font-size: 13pt; font-weight: 800; letter-spacing: -.02em; }
+  p { margin: 0 0 2.5mm; font-size: 9.5pt; line-height: 1.65; word-break: keep-all; }
+  figure { margin: 0; }
+  .shot { display: block; width: 100%; border: 1px solid var(--line); border-radius: 3mm; background: #fff; box-shadow: 0 2mm 5mm rgba(33, 91, 204, .08); }
+  figcaption { margin-top: 2mm; font-size: 7.5pt; color: var(--muted); }
+  .callout { margin-top: 8mm; padding: 5mm 6mm; border: 1px solid #c9dbf6; border-radius: 3mm; background: var(--raised); }
+  .callout strong { display: block; font-size: 12.5pt; letter-spacing: -.02em; }
+  .callout p { margin: 0; }
+  .links { display: flex; gap: 10mm; margin-top: 3mm; }
+  a { color: var(--accent); font-weight: 700; font-size: 9.5pt; text-decoration: none; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm 7mm; margin-top: 6mm; }
+  .grid h2 { margin: 0 0 2.5mm; }
+  .grid h2 span { color: var(--accent); margin-right: 1.5mm; }
+  .grid .shot { border-radius: 2mm; height: 43mm; object-fit: cover; object-position: top; }
+  .grid p { margin-top: 2.5mm; font-size: 9pt; }
+  .notes { width: 100%; border-collapse: collapse; margin-top: 5mm; font-size: 9pt; }
+  .notes th { width: 34mm; text-align: left; color: var(--accent); font-weight: 700; vertical-align: top; }
+  .notes th, .notes td { padding: 2mm 0; border-bottom: 1px solid var(--line); line-height: 1.6; word-break: keep-all; }
+  .counts { width: 100%; border-collapse: collapse; margin: 5mm 0 4mm; font-size: 9pt; }
+  .counts th, .counts td { padding: 2mm 3mm; border-bottom: 1px solid var(--line); text-align: left; }
+  .counts thead th { background: var(--raised); color: var(--accent); font-weight: 700; }
+  .counts tr.after td { font-weight: 800; }
+</style>
+</head>
+<body>
+
+<section class="page">
+  <div class="running"><b>제1회 소프트웨어융합대학 학술제</b><span>웹앱 개요 · 2026.12.11.</span></div>
+  <h1 class="cover">출시전검</h1>
+  <p class="lead">웹앱을 공개하기 전 개인정보 흐름을 확인합니다</p>
+  <p class="sub">팀장 황예성 · 팀원 진영선, 배소현</p>
+  <figure><img class="shot" src="shots/hero.jpg" alt="공개 웹앱 첫 화면"><figcaption>공개 웹앱 첫 화면</figcaption></figure>
+  <h2>무엇을 점검하나요?</h2>
+  <p>입력 폼과 서버 처리 코드를 함께 읽어 개인정보가 수집·저장·전송되는 위치를 찾습니다. 결과에서 파일과 줄 번호를 확인하고, 수정 후 이전 점검과 비교할 수 있습니다.</p>
+  <p>웹 점검은 선택한 코드에 브라우저 안에서 규칙을 적용합니다. 팀의 로컬 Codex 작업 폴더에서는 같은 분석기를 MCP 도구로 실행할 수 있습니다.</p>
+  <div class="callout">
+    <strong>가상 일기 앱에서 코드 단서 8개 → 6개</strong>
+    <div class="links"><a href="https://chulsi-jeongeom.supertoad1024.chatgpt.site/">공개 웹앱 열기</a><a href="https://chulsi-jeongeom.supertoad1024.chatgpt.site/#demo">가상 일기 앱 시연 열기</a></div>
+  </div>
+  <div class="foot"><span>출시전검 · 한양대학교 ERICA 인공지능학과</span><span>1 / 4</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><b>제1회 소프트웨어융합대학 학술제</b><span>새 디자인 시연</span></div>
+  <h1>가상 일기 앱 시연</h1>
+  <p class="sub">공개 웹앱에서 네 단계 버튼을 눌러 파일 선택부터 재점검까지 따라갑니다.</p>
+  <div class="grid">
+    <div><h2><span>01</span>소스 선택</h2><img class="shot" src="shots/step1.jpg" alt="1단계 소스 선택 화면"><p>이메일·일기 입력 폼과 요청·저장 처리가 있는 서버 파일을 확인합니다.</p></div>
+    <div><h2><span>02</span>근거 확인</h2><img class="shot" src="shots/step2.jpg" alt="2단계 근거 확인 화면"><p>이메일과 일기를 따로 표시합니다. 외부 요약 요청은 서버 코드 3줄에서 확인합니다.</p></div>
+    <div><h2><span>03</span>수정</h2><img class="shot" src="shots/step3.jpg" alt="3단계 수정 화면"><p>외부 호출과 안내 파일을 검토할 수 있도록 예시 수정 프롬프트를 복사합니다.</p></div>
+    <div><h2><span>04</span>재점검</h2><img class="shot" src="shots/step4.jpg" alt="4단계 재점검 화면"><p>수정본에서 줄어든 단서 2개와 유지된 단서 6개를 확인합니다.</p></div>
+  </div>
+  <div class="callout"><p>웹앱의 ‘가상 일기 앱 시연’을 누르면 점검 화면에서 같은 샘플을 실행할 수 있습니다. 다음 두 쪽에는 그 실행 결과를 담았습니다.</p></div>
+  <div class="foot"><span>출시전검 · 한양대학교 ERICA 인공지능학과</span><span>2 / 4</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><b>제1회 소프트웨어융합대학 학술제</b><span>점검 화면 · 수정 전</span></div>
+  <h1>수정 전 · 코드 단서 8개</h1>
+  <p class="sub">이메일과 일기를 입력받아 DB에 저장하고, 일기 내용은 외부 요약 요청에도 넣는 가상 예시입니다.</p>
+  <figure><img class="shot" src="shots/before.jpg" alt="수정 전 점검 결과 화면"><figcaption>실행 화면 · 코드 단서 요약과 항목별 흐름</figcaption></figure>
+  <table class="notes">
+    <tr><th>수집 4개 · 저장 2개</th><td>입력 폼과 요청 처리 코드에서 두 항목을 확인했습니다. 두 항목 모두 DB 저장 코드에 나타납니다.</td></tr>
+    <tr><th>외부 전송 1개</th><td>src/diary-handler.js 3줄의 가상 외부 요약 요청에 일기 내용이 포함됩니다.</td></tr>
+    <tr><th>문서 확인 1개</th><td>수정 전 점검 범위에서 개인정보 안내 파일이 확인되지 않았습니다.</td></tr>
+  </table>
+  <div class="foot"><span>출시전검 · 한양대학교 ERICA 인공지능학과</span><span>3 / 4</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><b>제1회 소프트웨어융합대학 학술제</b><span>점검 화면 · 수정 후</span></div>
+  <h1>수정 후 · 코드 단서 6개</h1>
+  <p class="sub">외부 요약 호출을 제거하고 가상의 개인정보 안내 파일을 추가한 뒤 다시 점검했습니다.</p>
+  <figure><img class="shot" src="shots/after.jpg" alt="수정 후 비교 결과 화면"><figcaption>실행 화면 · 수정 전 점검을 기준으로 비교</figcaption></figure>
+  <table class="counts">
+    <thead><tr><th>점검</th><th>수집</th><th>저장</th><th>외부 전송</th><th>문서 확인</th><th>합계</th></tr></thead>
+    <tbody>
+      <tr><td>수정 전</td><td>4</td><td>2</td><td>1</td><td>1</td><td>8</td></tr>
+      <tr class="after"><td>수정 후</td><td>4</td><td>2</td><td>0</td><td>0</td><td>6</td></tr>
+    </tbody>
+  </table>
+  <p>외부 전송 단서와 문서 확인 항목이 사라졌고, 수집·저장 단서 6개는 유지됐습니다. 안내 파일의 실제 내용과 운영 환경의 데이터 흐름은 별도 확인이 필요합니다.</p>
+  <p>공개 웹앱에서 네 단계 시연과 수정 전후 비교를 실행해 확인했습니다.</p>
+  <p><a href="https://chulsi-jeongeom.supertoad1024.chatgpt.site/#demo">공개 웹앱에서 다시 점검하기</a></p>
+  <div class="foot"><span>출시전검 · 한양대학교 ERICA 인공지능학과</span><span>4 / 4</span></div>
+</section>
+
+</body>
+</html>
