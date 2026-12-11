@@ -84,3 +84,14 @@ test('분당 요청 수를 제한한다', () => {
   const results = Array.from({ length: 6 }, () => ai.limited('1.2.3.4', now));
   assert.deepEqual(results, [false, false, false, false, false, true]);
 });
+
+test('답이 길이 한도에서 잘리면 그 이유를 알려 준다', async () => {
+  const cut = async () => ({ ok: true, json: async () => ({ choices: [{ finish_reason: 'length', message: { content: '' } }], usage: { completion_tokens: 32000 } }) });
+  const original = console.error;
+  console.error = () => {};
+  try {
+    await assert.rejects(ai.analyze(files(), 'sk-test', cut), error => error.status === 502 && /길이 한도/.test(error.message));
+  } finally {
+    console.error = original;
+  }
+});

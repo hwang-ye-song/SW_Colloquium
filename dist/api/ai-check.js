@@ -173,7 +173,7 @@ async function analyze(files, token, fetchImpl = fetch) {
   const provider = providerFor(token);
   const body = {
     model: provider.model,
-    max_completion_tokens: 12000,
+    max_completion_tokens: 32000,
     reasoning_effort: 'medium',
     messages: [
       { role: 'system', content: SYSTEM_PROMPT },
@@ -185,7 +185,7 @@ async function analyze(files, token, fetchImpl = fetch) {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(120000),
+    signal: AbortSignal.timeout(240000),
   });
   if (!response.ok) {
     const detail = await response.json().catch(() => null);
@@ -194,8 +194,14 @@ async function analyze(files, token, fetchImpl = fetch) {
     throw problem(response.status === 429 ? 503 : 502, 'AI 분석 서버가 응답하지 않았습니다. 잠시 후 다시 시도하세요.');
   }
   const data = await response.json();
-  const parsed = parseModelJson(data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content);
-  if (!parsed) throw problem(502, 'AI 응답을 정해진 양식으로 읽지 못했습니다. 다시 시도하세요.');
+  const choice = data && data.choices && data.choices[0];
+  const parsed = parseModelJson(choice && choice.message && choice.message.content);
+  if (!parsed) {
+    // 코드 내용은 남기지 않고, 원인을 가릴 수 있는 정보만 남깁니다.
+    console.error('ai-check unparsed', choice && choice.finish_reason, data && data.usage && JSON.stringify(data.usage.completion_tokens_details || data.usage.completion_tokens));
+    if (choice && choice.finish_reason === 'length') throw problem(502, 'AI가 답을 끝내기 전에 길이 한도에 닿았습니다. 파일 수를 줄여 다시 시도하세요.');
+    throw problem(502, 'AI 응답을 정해진 양식으로 읽지 못했습니다. 다시 시도하세요.');
+  }
   return { ...validate(parsed, files), model: provider.model };
 }
 

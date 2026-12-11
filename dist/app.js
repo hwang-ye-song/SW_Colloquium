@@ -366,7 +366,13 @@
     if (!window.confirm(`선택한 코드 ${selected.length}개 파일(${chars.toLocaleString('ko-KR')}자)을 AI 분석 서버로 보냅니다.\n코드는 분석에만 쓰고 저장하지 않습니다. 비밀번호·API 키가 들어 있다면 지우고 보내세요.\n\n계속할까요?`)) return;
     const scan = lastScan;
     box.ai.disabled = true;
-    box.action.textContent = 'AI가 코드를 읽고 있습니다. 1분 정도 걸릴 수 있습니다.';
+    const started = Date.now();
+    const waiting = () => {
+      const seconds = Math.floor((Date.now() - started) / 1000);
+      box.action.textContent = `AI가 코드를 읽고 있습니다 · ${seconds}초 경과 (보통 30초~1분)`;
+    };
+    waiting();
+    const timer = setInterval(() => { if (scan === lastScan) waiting(); }, 1000);
     try {
       const response = await fetch('/api/ai-check', {
         method: 'POST',
@@ -389,10 +395,11 @@
         ? data.findings.map(item => aiCard(item, ruleKeys))
         : [make('p', 'finding-empty', 'AI가 수집·저장·외부 전송 단서를 찾지 못했습니다.')]));
       box.aiSection.hidden = false;
-      box.action.textContent = 'AI 심층 점검을 마쳤습니다. 아래 결과를 확인하세요.';
+      box.action.textContent = `AI 심층 점검을 마쳤습니다 (${Math.round((Date.now() - started) / 1000)}초). 아래 결과를 확인하세요.`;
     } catch (error) {
       if (scan === lastScan) box.action.textContent = error.message;
     } finally {
+      clearInterval(timer);
       if (scan === lastScan) box.ai.disabled = false;
     }
   }
