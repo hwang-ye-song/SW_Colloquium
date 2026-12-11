@@ -1,0 +1,57 @@
+{
+ "note": "실제 공개 프로젝트(MIT)에서 개인정보를 다루는 파일만 골라 잰다. 정답은 AI를 돌리기 전에 고정했다. 코드는 저장소에 복사하지 않고 고정한 커밋에서 내려받는다.",
+ "projects": [
+  {
+   "name": "node-express-boilerplate",
+   "repo": "hagopj13/node-express-boilerplate",
+   "commit": "179ae84efec61b14206d0305d941daed6c6d07f9",
+   "description": "Express + MongoDB REST API 뼈대. 회원 가입·로그인, 비밀번호 재설정 메일.",
+   "files": [
+    "src/models/user.model.js", "src/models/token.model.js",
+    "src/controllers/auth.controller.js", "src/controllers/user.controller.js",
+    "src/services/auth.service.js", "src/services/email.service.js", "src/services/user.service.js", "src/services/token.service.js",
+    "src/validations/auth.validation.js", "src/validations/user.validation.js"
+   ],
+   "facts": [
+    { "id": "B1", "what": "가입·로그인 요청에서 이메일을 받는다", "kind": "collection", "items": ["이메일"], "paths": ["src/controllers/auth.controller.js", "src/controllers/user.controller.js", "src/validations/auth.validation.js", "src/validations/user.validation.js"] },
+    { "id": "B2", "what": "요청에서 비밀번호·토큰을 받는다", "kind": "collection", "items": ["인증 정보"], "paths": ["src/controllers/auth.controller.js", "src/controllers/user.controller.js", "src/validations/auth.validation.js", "src/validations/user.validation.js"] },
+    { "id": "B3", "what": "요청에서 이름을 받는다", "kind": "collection", "items": ["이름"], "paths": ["src/controllers/auth.controller.js", "src/controllers/user.controller.js", "src/validations/auth.validation.js", "src/validations/user.validation.js"] },
+    { "id": "B4", "what": "이메일을 DB에 저장한다", "kind": "storage", "items": ["이메일"], "paths": ["src/models/user.model.js", "src/services/user.service.js"] },
+    { "id": "B5", "what": "이름을 DB에 저장한다", "kind": "storage", "items": ["이름"], "paths": ["src/models/user.model.js", "src/services/user.service.js"] },
+    { "id": "B6", "what": "비밀번호(해시)·토큰을 DB에 저장한다", "kind": "storage", "items": ["인증 정보"], "paths": ["src/models/user.model.js", "src/services/user.service.js", "src/models/token.model.js", "src/services/token.service.js", "src/services/auth.service.js"] },
+    { "id": "B7", "what": "메일 서버(SMTP)로 받는 사람 이메일을 보낸다", "kind": "transfer", "items": ["이메일"], "paths": ["src/services/email.service.js", "src/controllers/auth.controller.js"] },
+    { "id": "B8", "optional": true, "what": "재설정·인증 토큰을 메일 본문에 담아 보낸다", "kind": "transfer", "items": ["인증 정보"], "paths": ["src/services/email.service.js", "src/controllers/auth.controller.js"] }
+   ]
+  },
+  {
+   "name": "microblog",
+   "repo": "miguelgrinberg/microblog",
+   "commit": "a975ef64864354867c88e0ed3a17ba7d17dca752",
+   "description": "Flask 블로그. 가입, 글·쪽지, 번역 API, 메일 발송, JSON API.",
+   "files": [
+    "app/models.py", "app/email.py", "app/translate.py", "app/tasks.py", "app/search.py",
+    "app/auth/forms.py", "app/auth/email.py", "app/auth/routes.py",
+    "app/main/forms.py", "app/main/routes.py",
+    "app/api/users.py", "app/api/tokens.py", "app/api/auth.py"
+   ],
+   "facts": [
+    { "id": "M1", "what": "가입·재설정 폼과 API에서 이메일을 받는다", "kind": "collection", "items": ["이메일"], "paths": ["app/auth/forms.py", "app/auth/routes.py", "app/api/users.py"] },
+    { "id": "M2", "what": "폼과 API에서 비밀번호를 받는다", "kind": "collection", "items": ["인증 정보"], "paths": ["app/auth/forms.py", "app/auth/routes.py", "app/api/users.py", "app/api/auth.py"] },
+    { "id": "M3", "what": "사용자 이름(아이디)을 받는다", "kind": "collection", "items": ["이름", "기타", "식별번호"], "paths": ["app/auth/forms.py", "app/auth/routes.py", "app/main/forms.py", "app/main/routes.py", "app/api/users.py"] },
+    { "id": "M4", "what": "글·자기소개·쪽지 같은 자유 입력을 받는다", "kind": "collection", "items": ["자유 입력"], "paths": ["app/main/forms.py", "app/main/routes.py", "app/api/users.py"] },
+    { "id": "M5", "what": "이메일을 DB에 저장한다", "kind": "storage", "items": ["이메일"], "paths": ["app/models.py", "app/auth/routes.py", "app/api/users.py"] },
+    { "id": "M6", "what": "비밀번호 해시·API 토큰을 DB에 저장한다", "kind": "storage", "items": ["인증 정보"], "paths": ["app/models.py", "app/auth/routes.py", "app/api/users.py", "app/api/tokens.py"] },
+    { "id": "M7", "what": "사용자 이름(아이디)을 DB에 저장한다", "kind": "storage", "items": ["이름", "기타", "식별번호"], "paths": ["app/models.py", "app/auth/routes.py", "app/main/routes.py", "app/api/users.py"] },
+    { "id": "M8", "what": "글·자기소개·쪽지를 DB에 저장한다", "kind": "storage", "items": ["자유 입력"], "paths": ["app/models.py", "app/main/routes.py"] },
+    { "id": "M9", "what": "글 내용을 외부 번역 API로 보낸다", "kind": "transfer", "items": ["자유 입력"], "paths": ["app/translate.py", "app/main/routes.py"] },
+    { "id": "M10", "what": "메일 서버로 받는 사람 이메일을 보낸다", "kind": "transfer", "items": ["이메일"], "paths": ["app/auth/email.py", "app/email.py", "app/tasks.py"] },
+    { "id": "M11", "optional": true, "what": "이메일 해시를 프로필 사진 서비스 주소에 넣는다", "kind": "transfer", "items": ["이메일"], "paths": ["app/models.py"] },
+    { "id": "M12", "optional": true, "what": "쓴 글을 메일 첨부로 내보낸다", "kind": "transfer", "items": ["자유 입력"], "paths": ["app/tasks.py", "app/email.py"] },
+    { "id": "M13", "optional": true, "what": "재설정 토큰을 메일로 보낸다", "kind": "transfer", "items": ["인증 정보"], "paths": ["app/auth/email.py", "app/email.py"] },
+    { "id": "M14", "optional": true, "what": "마지막 접속 시각을 저장한다", "kind": "storage", "items": ["기기·접속 정보", "기타"], "paths": ["app/models.py", "app/main/routes.py"] },
+    { "id": "M15", "optional": true, "what": "글 내용을 검색 엔진 색인에 넣는다", "kind": "storage", "items": ["자유 입력"], "paths": ["app/search.py"] },
+    { "id": "M16", "optional": true, "what": "글 내용을 검색 엔진(별도 서버)으로 보낸다", "kind": "transfer", "items": ["자유 입력"], "paths": ["app/search.py", "app/models.py"] }
+   ]
+  }
+ ]
+}
