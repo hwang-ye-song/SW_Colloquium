@@ -1,0 +1,356 @@
+{
+ "measuredAt": "2026-12-11",
+ "endpoint": "https://chulsi-jeongeom.vercel.app/api/ai-check",
+ "runs": 3,
+ "examples": {
+  "chat-sdk": {
+   "expected": 5,
+   "rule": {
+    "found": 2,
+    "hit": 1,
+    "extra": [
+     "transfer|기타|api/chat.js|6"
+    ],
+    "missed": [
+     "collection|자유 입력|api/chat.js|4",
+     "transfer|자유 입력|api/chat.js|6",
+     "storage|자유 입력|api/chat.js|10",
+     "storage|이메일|api/chat.js|10"
+    ]
+   },
+   "ai": [
+    {
+     "found": 5,
+     "hit": 5,
+     "extra": [],
+     "missed": [],
+     "dropped": 0
+    },
+    {
+     "found": 5,
+     "hit": 5,
+     "extra": [],
+     "missed": [],
+     "dropped": 0
+    },
+    {
+     "found": 5,
+     "hit": 5,
+     "extra": [],
+     "missed": [],
+     "dropped": 0
+    }
+   ]
+  },
+  "contact-plain": {
+   "expected": 9,
+   "rule": {
+    "found": 10,
+    "hit": 9,
+    "extra": [
+     "transfer|기타|api/contact.js|4"
+    ],
+    "missed": []
+   },
+   "ai": [
+    {
+     "found": 10,
+     "hit": 9,
+     "extra": [
+      "transfer|기타|api/contact.js|4"
+     ],
+     "missed": [],
+     "dropped": 0
+    },
+    {
+     "found": 10,
+     "hit": 9,
+     "extra": [
+      "transfer|기타|api/contact.js|4"
+     ],
+     "missed": [],
+     "dropped": 0
+    },
+    {
+     "found": 9,
+     "hit": 9,
+     "extra": [],
+     "missed": [],
+     "dropped": 0
+    }
+   ]
+  },
+  "customer-prisma": {
+   "expected": 6,
+   "rule": {
+    "found": 0,
+    "hit": 0,
+    "extra": [],
+    "missed": [
+     "storage|인증 정보|prisma/schema.prisma|3",
+     "storage|주소|prisma/schema.prisma|4",
+     "collection|인증 정보|app/api/customer/route.ts|4",
+     "collection|주소|app/api/customer/route.ts|4",
+     "storage|인증 정보|app/api/customer/route.ts|4",
+     "storage|주소|app/api/customer/route.ts|4"
+    ]
+   },
+   "ai": [
+    {
+     "found": 6,
+     "hit": 6,
+     "extra": [],
+     "missed": [],
+     "dropped": 0
+    },
+    {
+     "found": 6,
+     "hit": 6,
+     "extra": [],
+     "missed": [],
+     "dropped": 0
+    },
+    {
+     "found": 6,
+     "hit": 6,
+     "extra": [],
+     "missed": [],
+     "dropped": 0
+    }
+   ]
+  },
+  "diary": {
+   "expected": 7,
+   "rule": {
+    "found": 7,
+    "hit": 7,
+    "extra": [],
+    "missed": []
+   },
+   "ai": [
+    {
+     "found": 7,
+     "hit": 6,
+     "extra": [
+      "transfer|기타|src/diary-handler.js|3"
+     ],
+     "missed": [
+      "transfer|자유 입력|src/diary-handler.js|3"
+     ],
+     "dropped": 0
+    },
+    {
+     "found": 7,
+     "hit": 7,
+     "extra": [],
+     "missed": [],
+     "dropped": 0
+    },
+    {
+     "found": 7,
+     "hit": 7,
+     "extra": [],
+     "missed": [],
+     "dropped": 0
+    }
+   ]
+  },
+  "no-personal-data": {
+   "expected": 0,
+   "rule": {
+    "found": 1,
+    "hit": 0,
+    "extra": [
+     "transfer|기타|theme.js|3"
+    ],
+    "missed": []
+   },
+   "ai": [
+    {
+     "found": 3,
+     "hit": 0,
+     "extra": [
+      "collection|기타|counter.html|1",
+      "storage|기기·접속 정보|theme.js|2",
+      "transfer|위치|theme.js|3"
+     ],
+     "missed": [],
+     "dropped": 0
+    },
+    {
+     "found": 3,
+     "hit": 0,
+     "extra": [
+      "collection|기타|counter.html|1",
+      "storage|기기·접속 정보|theme.js|2",
+      "transfer|위치|theme.js|3"
+     ],
+     "missed": [],
+     "dropped": 0
+    },
+    {
+     "found": 4,
+     "hit": 0,
+     "extra": [
+      "collection|자유 입력|counter.html|1",
+      "collection|기기·접속 정보|theme.js|1",
+      "storage|기기·접속 정보|theme.js|2",
+      "transfer|기타|theme.js|3"
+     ],
+     "missed": [],
+     "dropped": 0
+    }
+   ]
+  },
+  "profile-client": {
+   "expected": 4,
+   "rule": {
+    "found": 2,
+    "hit": 2,
+    "extra": [],
+    "missed": [
+     "collection|전화번호|profile.js|3",
+     "transfer|전화번호|profile.js|5"
+    ]
+   },
+   "ai": [
+    {
+     "found": 4,
+     "hit": 4,
+     "extra": [],
+     "missed": [],
+     "dropped": 0
+    },
+    {
+     "found": 4,
+     "hit": 4,
+     "extra": [],
+     "missed": [],
+     "dropped": 0
+    },
+    {
+     "found": 4,
+     "hit": 4,
+     "extra": [],
+     "missed": [],
+     "dropped": 0
+    }
+   ]
+  },
+  "reserve-python": {
+   "expected": 6,
+   "rule": {
+    "found": 1,
+    "hit": 0,
+    "extra": [
+     "transfer|기타|app.py|10"
+    ],
+    "missed": [
+     "collection|이름|app.py|7",
+     "collection|생년월일|app.py|8",
+     "storage|이름|app.py|9",
+     "storage|생년월일|app.py|9",
+     "collection|이메일|app.py|10",
+     "transfer|이메일|app.py|10"
+    ]
+   },
+   "ai": [
+    {
+     "found": 6,
+     "hit": 6,
+     "extra": [],
+     "missed": [],
+     "dropped": 0
+    },
+    {
+     "found": 6,
+     "hit": 6,
+     "extra": [],
+     "missed": [],
+     "dropped": 0
+    },
+    {
+     "found": 6,
+     "hit": 6,
+     "extra": [],
+     "missed": [],
+     "dropped": 0
+    }
+   ]
+  },
+  "signup-alias": {
+   "expected": 10,
+   "rule": {
+    "found": 0,
+    "hit": 0,
+    "extra": [],
+    "missed": [
+     "collection|전화번호|signup.html|2",
+     "collection|이름|signup.html|3",
+     "collection|자유 입력|signup.html|4",
+     "collection|전화번호|api/signup.js|5",
+     "collection|이름|api/signup.js|5",
+     "collection|자유 입력|api/signup.js|5",
+     "storage|전화번호|repo.js|2",
+     "storage|이름|repo.js|2",
+     "storage|자유 입력|repo.js|2",
+     "transfer|전화번호|notify.js|3"
+    ]
+   },
+   "ai": [
+    {
+     "found": 10,
+     "hit": 10,
+     "extra": [],
+     "missed": [],
+     "dropped": 0
+    },
+    {
+     "found": 10,
+     "hit": 10,
+     "extra": [],
+     "missed": [],
+     "dropped": 0
+    },
+    {
+     "found": 10,
+     "hit": 10,
+     "extra": [],
+     "missed": [],
+     "dropped": 0
+    }
+   ]
+  }
+ },
+ "rule": {
+  "expected": 47,
+  "found": 23,
+  "hit": 19,
+  "precision": 0.8260869565217391,
+  "recall": 0.40425531914893614
+ },
+ "ai": [
+  {
+   "expected": 47,
+   "found": 51,
+   "hit": 46,
+   "precision": 0.9019607843137255,
+   "recall": 0.9787234042553191
+  },
+  {
+   "expected": 47,
+   "found": 51,
+   "hit": 47,
+   "precision": 0.9215686274509803,
+   "recall": 1
+  },
+  {
+   "expected": 47,
+   "found": 51,
+   "hit": 47,
+   "precision": 0.9215686274509803,
+   "recall": 1
+  }
+ ],
+ "model": "gpt-5-mini"
+}
