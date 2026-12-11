@@ -1,0 +1,1181 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f9fcff">
+  <meta name="description" content="내 서비스 코드에서 개인정보의 수집, 저장, 외부 전송 단서를 찾아 정리합니다.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-o8GXH3r4cKgG72sX3Fprk9DonsyMcrEnXTQvmxgtcfg='; script-src 'sha256-VUFI6XfcznhOTPxZy0PM3paWavRBq/fWFXOlUvrGFhE=' 'sha256-nak2mY1DfFH6YigUxWvTIa8HOvud+DvyUsP5uVbTNxQ='">
+  <title>출시전검 | 개인정보 흐름 점검</title>
+  <style>:root {
+  color-scheme: light;
+  --page: #f9fcff;
+  --surface: #fff;
+  --raised: #eef6ff;
+  --ink: #16263d;
+  --muted: #465d78;
+  --line: #d9e5f2;
+  --accent: #215bcc;
+  --accent-hover: #1746a8;
+  --blue-dark: #e4efff;
+  --teal: #086753;
+  --teal-dark: #def6ef;
+  --amber: #894521;
+  --amber-dark: #f9e8dc;
+  --mono: "Cascadia Code", ui-monospace, "Malgun Gothic", monospace;
+  color: var(--ink);
+  background: var(--page);
+  font: 16px / 1.6 "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body, h1, h2, h3, h4, p, figure { margin: 0; }
+button, input, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .48; }
+a { color: inherit; }
+p { word-break: keep-all; overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 4px; }
+.skip-link { position: fixed; top: 8px; left: 8px; z-index: 4; padding: 8px 12px; color: white; background: var(--accent); }
+.skip-link:not(:focus) { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.top-inner, .layout, .footer { width: min(1200px, calc(100% - 76px)); margin-inline: auto; }
+.top { border-bottom: 1px solid var(--line); background: var(--surface); }
+.top-inner { min-height: 67px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.brand { display: inline-flex; align-items: center; gap: 9px; font-size: 1.09rem; font-weight: 800; letter-spacing: -.045em; text-decoration: none; white-space: nowrap; }
+.brand-mark { position: relative; display: block; width: 23px; height: 23px; border: 1px solid var(--accent); border-radius: 50%; }
+.brand-mark::before { content: ""; position: absolute; top: 3px; left: 7px; width: 8px; height: 12px; transform: rotate(42deg); border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); }
+.top-details { display: flex; align-items: center; gap: clamp(14px, 3vw, 32px); font-size: .92rem; }
+.top-details > a { color: var(--muted); text-decoration: none; white-space: nowrap; }
+.top-details > a:hover { color: var(--accent-hover); }
+.top-details .top-action { padding: 6px 12px; border: 1px solid #aac7f5; border-radius: 6px; color: var(--accent); }
+
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+  align-items: center;
+  gap: clamp(30px, 5vw, 76px);
+  padding-block: clamp(66px, 9vw, 126px);
+  background: radial-gradient(ellipse at 78% 43%, #e4f1ff 0, #f1f8ff 36%, transparent 66%);
+}
+.intro h1 { font-size: clamp(2.7rem, 5.8vw, 5.2rem); line-height: 1.07; font-weight: 800; letter-spacing: -.09em; word-break: keep-all; }
+.intro h1 span, .demo h2 span { color: var(--accent); }
+.intro-text > p { max-width: 390px; margin-top: 22px; color: var(--muted); font-size: 1.1rem; }
+.intro-entry { margin-top: 29px; }
+.intro-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+.intro-actions .button { min-height: 47px; padding-inline: 16px; }
+.local-mode { margin-top: 12px; color: var(--muted); font-size: .91rem; }
+
+.route-map {
+  --track: #81a9dd;
+  min-width: 0;
+  padding: clamp(18px, 3vw, 34px);
+  border: 1px solid #cadef7;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 8px 8px 0 #d9eaff;
+}
+.route-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.route-head h2 { font-size: clamp(1.06rem, 1.75vw, 1.45rem); letter-spacing: -.045em; }
+.route-versions { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 8px; background: var(--raised); }
+.route-versions button { min-height: 38px; padding: 5px 11px; border: 1px solid transparent; border-radius: 6px; color: var(--muted); background: transparent; font-size: .9rem; white-space: nowrap; }
+.route-versions button[aria-pressed="true"] { border-color: #b8d3fb; color: var(--accent); background: var(--surface); font-weight: 750; }
+.route-table { width: 100%; table-layout: fixed; margin-block: 19px; border-collapse: collapse; }
+.route-table th { font-size: .87rem; color: var(--muted); }
+.route-table thead th { padding: 4px 2px 8px; border-bottom: 1px solid var(--line); }
+.route-table tbody th { padding-inline-end: 4px; text-align: left; color: var(--ink); word-break: keep-all; }
+.route-table td { position: relative; padding: 13px 1px; text-align: center; }
+.route-table td[data-present]::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -50%;
+  width: 100%;
+  border-top: 2px solid var(--track);
+}
+.route-table td[data-flow-kind="collection"]::before,
+.route-table td[data-flow-kind="transfer"][data-present="false"]::before { border-top-style: dashed; }
+.route-table td[data-flow-kind="collection"]::before { left: 0; width: 50%; }
+.route-table td[data-flow-kind="transfer"][data-present="true"]::before { border-color: #bb7752; }
+.route-table td span {
+  position: relative;
+  z-index: 1;
+  display: inline-grid;
+  min-width: 55px;
+  min-height: 35px;
+  padding: 3px 5px;
+  border: 1px solid #aac7f5;
+  border-radius: 6px;
+  place-items: center;
+  color: var(--accent);
+  background: var(--blue-dark);
+  font: 750 .9rem / 1.25 var(--mono);
+}
+.route-table td[data-flow-kind="transfer"][data-present="true"] span { border-color: #d6a281; color: var(--amber); background: var(--amber-dark); }
+.route-table td[data-present="false"] span { border-style: dashed; color: var(--muted); background: white; }
+.route-foot { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 7px 11px; padding-top: 13px; border-top: 1px solid var(--line); font-size: .88rem; }
+.route-foot p { color: var(--muted); }
+.route-foot a { color: var(--accent); font-weight: 750; text-underline-offset: 3px; }
+
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 9px 13px; border: 1px solid transparent; border-radius: 4px; font-size: .92rem; font-weight: 750; line-height: 1.34; text-align: center; text-decoration: none; transition: background-color .15s, border-color .15s; }
+.button-primary { background: var(--accent); color: white; }
+.button-primary:hover:not(:disabled) { background: var(--accent-hover); }
+.button-outline { color: var(--ink); background: var(--surface); border-color: #aac7f5; }
+.button-outline:hover:not(:disabled) { background: var(--raised); border-color: var(--accent); }
+.button-full { width: 100%; margin-top: 14px; }
+.text-button { padding: 4px 5px; border: 0; border-radius: 3px; color: var(--accent); background: transparent; font-size: .9rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.text-button:hover:not(:disabled) { color: var(--accent-hover); }
+
+.demo { display: grid; grid-template-columns: minmax(250px, .72fr) minmax(0, 1.28fr); align-items: start; gap: clamp(26px, 4.8vw, 68px); border-top: 1px solid var(--line); padding-block: 46px 53px; scroll-margin-top: 16px; }
+.demo h2 { font-size: clamp(1.7rem, 2.65vw, 2.45rem); line-height: 1.27; letter-spacing: -.065em; word-break: keep-all; }
+.demo-intro > p { margin-top: 12px; color: var(--muted); }
+.demo-steps { list-style: none; padding: 0; margin: 17px 0; }
+.demo-steps button { display: grid; gap: 3px; width: 100%; min-height: 44px; padding: 10px 11px; border: 0; border-top: 1px solid var(--line); border-left: 2px solid transparent; background: transparent; color: var(--ink); text-align: left; }
+.demo-steps button:hover, .demo-steps button[aria-pressed="true"] { background: var(--raised); }
+.demo-steps button[aria-pressed="true"] { border-left-color: var(--accent); }
+.demo-steps strong { font-size: .94rem; }
+.demo-steps span { color: var(--muted); font-size: .87rem; word-break: keep-all; }
+.example-preview { min-width: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.example-preview figcaption { display: flex; justify-content: space-between; align-items: center; gap: 15px; padding: 17px 20px; border-bottom: 1px solid var(--line); }
+.example-preview small { display: block; color: var(--muted); font-size: .86rem; }
+.example-preview figcaption strong { display: block; margin-top: 4px; font-size: 1.23rem; letter-spacing: -.03em; }
+.preview-total { display: inline-flex; align-items: baseline; gap: 4px; color: var(--accent); font-size: .91rem; white-space: nowrap; }
+.preview-total b { font: 750 1.95rem / 1 var(--mono); }
+.example-preview table { width: calc(100% - 40px); margin: 6px 20px 0; border-collapse: collapse; font-size: .92rem; }
+.example-preview th, .example-preview td { padding: 8px 4px; border-bottom: 1px solid var(--line); text-align: center; }
+.example-preview th:first-child { padding-left: 0; text-align: left; }
+.example-preview thead th { color: var(--muted); font-weight: 650; }
+.preview-count { display: inline-grid; min-width: 29px; min-height: 25px; place-items: center; border-radius: 3px; font-family: var(--mono); font-weight: 750; }
+.count-in { color: var(--accent); background: var(--blue-dark); }
+.count-store { color: var(--teal); background: var(--teal-dark); }
+.count-out { color: var(--amber); background: var(--amber-dark); }
+.count-none { color: var(--muted); }
+.preview-evidence { display: grid; gap: 4px; margin: 14px 20px 9px; padding: 9px 12px; border-left: 2px solid #bb7752; color: var(--amber); background: var(--amber-dark); font-size: .91rem; overflow-wrap: anywhere; }
+.preview-evidence code, .location { font-family: var(--mono); }
+.preview-evidence code, .preview-note { font-size: .83rem; }
+.preview-note { margin: 0 20px 13px; color: var(--muted); }
+#demo-findings > .preview-note { margin-top: 12px; }
+.demo-step-number { color: var(--accent); font-family: var(--mono); white-space: nowrap; }
+.demo-detail { min-height: 255px; padding: 18px 20px; }
+.demo-detail p { margin: 0 0 12px; color: var(--muted); }
+.demo-detail h3 { margin: 0 0 8px; }
+.demo-files { margin: 8px 0 0; padding: 0; list-style: none; }
+.demo-files li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.demo-files code, .mcp-steps code { color: var(--accent); font-family: var(--mono); overflow-wrap: anywhere; }
+.demo-files span, #mcp > p { color: var(--muted); }
+.mcp-steps { margin: 12px 0 0; padding-left: 22px; }
+.mcp-steps li + li { margin-top: 7px; }
+
+.workbench { display: grid; grid-template-columns: minmax(285px, .72fr) minmax(0, 1.28fr); gap: 14px; align-items: start; scroll-margin-top: 14px; }
+.panel { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 5px; }
+.panel-head { padding: 17px 19px 14px; border-bottom: 1px solid var(--line); }
+.panel-head h2, .guide h2 { font-size: 1.39rem; letter-spacing: -.045em; }
+.panel-head p, .section-heading p { margin-top: 4px; color: var(--muted); font-size: .93rem; }
+.result-head { display: flex; gap: 10px; justify-content: space-between; align-items: flex-start; }
+.result-head button { white-space: nowrap; }
+.input-body, .report-body { padding: 17px 19px 20px; }
+.drop-area { padding: 16px 10px; border: 1px dashed #81a9dd; border-radius: 4px; background: var(--raised); text-align: center; scroll-margin-top: 24px; }
+.drop-area.is-dragged { border-color: var(--accent); background: var(--blue-dark); }
+.drop-area strong { display: block; margin: 4px 0 11px; font-size: .94rem; }
+.picker-actions { display: flex; justify-content: center; gap: 7px; flex-wrap: wrap; }
+.drop-icon { position: relative; display: block; margin: 5px auto 8px; width: 26px; height: 17px; border: 1.5px solid var(--accent); border-radius: 2px; }
+.drop-icon::before { content: ""; position: absolute; left: -1.5px; top: -5px; width: 12px; height: 5px; border: 1.5px solid var(--accent); border-bottom: 0; border-radius: 2px 2px 0 0; }
+.input-label { display: block; margin: 15px 0 5px; font-size: .93rem; font-weight: 750; }
+textarea { display: block; width: 100%; min-height: 112px; padding: 10px; border: 1px solid #aac7f5; border-radius: 4px; resize: vertical; color: var(--ink); background: var(--page); font: .92rem / 1.6 var(--mono); scroll-margin-top: 45px; }
+textarea::placeholder { color: var(--muted); }
+.file-list { margin-top: 9px; max-height: 152px; overflow: auto; border: 1px solid var(--line); border-radius: 4px; }
+.file-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 9px; font-size: .88rem; }
+.file-row + .file-row { border-top: 1px solid var(--line); }
+.file-row > span { min-width: 0; overflow-wrap: anywhere; }
+.file-row button { flex-shrink: 0; }
+.inline-notice { color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
+.inline-notice:not(:empty) { margin-top: 8px; }
+.example-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 12px; padding: 7px; background: var(--raised); border: 1px solid var(--line); border-radius: 4px; }
+.example-tools span { padding-inline: 5px; font-size: .87rem; font-weight: 750; }
+.example-tools [aria-pressed="true"] { background: var(--blue-dark); text-decoration: none; }
+
+.empty-results { min-height: 370px; display: grid; align-content: center; justify-items: center; padding: 30px 21px; text-align: center; }
+.empty-results h3 { font-size: 1.1rem; }
+.empty-results p { max-width: 335px; margin-top: 6px; color: var(--muted); font-size: .93rem; }
+.empty-icon { display: grid; place-content: center; gap: 5px; width: 50px; height: 44px; margin-bottom: 14px; border: 1px solid #aac7f5; border-radius: 4px; background: var(--raised); }
+.empty-icon span { width: 23px; height: 2px; background: #81a9dd; }
+.empty-icon span:nth-child(2) { width: 17px; }
+.empty-icon span:nth-child(3) { width: 20px; background: var(--accent); }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.stat { min-width: 0; padding: 9px; border: 1px solid var(--line); border-top-color: #81a9dd; background: var(--blue-dark); color: var(--accent); }
+.stat small { display: block; font-size: .88rem; font-weight: 730; }
+.stat strong { display: block; font: 750 1.65rem / 1.28 var(--mono); }
+.stat[data-kind="storage"] { color: var(--teal); background: var(--teal-dark); border-top-color: #548c83; }
+.stat[data-kind="transfer"] { color: var(--amber); background: var(--amber-dark); border-top-color: #9a7954; }
+.stat[data-kind="review"] { color: #59447d; background: #eee9f6; border-top-color: #937ba9; }
+h3 { font-size: 1.08rem; font-weight: 800; letter-spacing: -.035em; }
+.flow-section, .comparison, .finding-section { margin-top: 20px; }
+.section-heading { margin-bottom: 7px; }
+.flow-row { display: grid; grid-template-columns: minmax(72px, .8fr) repeat(3, minmax(0, 1fr)); gap: 5px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: .91rem; }
+.flow-row strong { overflow-wrap: anywhere; }
+.flow-cell { min-width: 0; min-height: 24px; padding: 2px 4px; border-radius: 3px; color: var(--muted); background: var(--raised); font-size: .84rem; text-align: center; overflow-wrap: anywhere; }
+.flow-cell.is-found { color: var(--accent); background: var(--blue-dark); font-weight: 750; }
+.flow-cell[data-kind="storage"].is-found { color: var(--teal); background: var(--teal-dark); }
+.flow-cell[data-kind="transfer"].is-found { color: var(--amber); background: var(--amber-dark); }
+.comparison { padding: 12px; border: 1px solid #b8d3fb; background: var(--raised); }
+.comparison-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.comparison-heading .text-button { flex-shrink: 0; }
+.delta-counts { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .92rem; }
+.delta-list { margin: 7px 0 0; padding-left: 18px; color: var(--muted); font-size: .88rem; overflow-wrap: anywhere; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 18px; }
+.filters { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 10px; }
+.filter { min-height: 33px; padding: 3px 8px; border: 1px solid #aac7f5; border-radius: 4px; background: transparent; color: var(--muted); font-size: .87rem; }
+.filter[aria-pressed="true"] { color: var(--accent); border-color: #81a9dd; background: var(--blue-dark); font-weight: 750; }
+.finding { padding: 12px; margin-top: 8px; border: 1px solid var(--line); background: var(--page); }
+.finding h4 { display: flex; align-items: center; gap: 7px; font-size: .96rem; overflow-wrap: anywhere; }
+.finding .tag { flex-shrink: 0; padding: 2px 5px; border-radius: 3px; color: var(--accent); background: var(--blue-dark); font-size: .81rem; font-weight: 750; }
+.finding p { margin-top: 5px; color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
+.finding .location { color: var(--accent); font-size: .84rem; }
+.finding .next-action { color: var(--ink); }
+.finding-empty { padding-block: 6px; color: var(--muted); }
+
+.guide { padding: 22px 0 37px; margin-top: 38px; border: solid var(--line); border-width: 1px 0; background: transparent; border-radius: 0; scroll-margin-top: 12px; }
+.guide-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-top: 17px; }
+.guide-grid > div { padding-top: 11px; border-top: 1px solid var(--line); }
+.guide-grid p { margin-top: 4px; color: var(--muted); font-size: .93rem; }
+.footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 7px 17px; padding-block: 16px 23px; color: var(--muted); font-size: .87rem; }
+
+dialog { width: min(610px, calc(100% - 36px)); padding: 22px; border: 1px solid #aac7f5; border-radius: 6px; color: var(--ink); background: var(--surface); }
+dialog::backdrop { background: #16263d99; }
+dialog p { margin: 6px 0 11px; color: var(--muted); }
+dialog .button { margin-top: 11px; }
+
+@media (max-width: 835px) {
+  .top-inner, .layout, .footer { width: min(715px, calc(100% - 40px)); }
+  .intro { grid-template-columns: minmax(0, 1fr); padding-block: 61px; }
+  .intro h1 { font-size: clamp(2.7rem, 8vw, 4.5rem); }
+  .demo, .workbench { grid-template-columns: minmax(0, 1fr); }
+  .demo { gap: 23px; padding-block: 33px 39px; }
+  .empty-results { min-height: 235px; }
+  .guide-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
+@media (max-width: 490px) {
+  .top-inner, .layout, .footer { width: calc(100% - 28px); }
+  .top-inner { min-height: 57px; gap: 7px; }
+  .top-details { gap: 10px; font-size: .87rem; }
+  .top-details > a[href="#guide"] { display: none; }
+  .top-details a, .route-versions button, .button, .filter, .example-tools button, .comparison-heading button { min-height: 44px; }
+  .top-details a { display: inline-flex; align-items: center; }
+  .top-details .top-action { padding-inline: 7px; }
+  .intro { gap: 30px; padding-block: 46px; }
+  .intro h1 { font-size: clamp(2.5rem, 11vw, 3.2rem); }
+  .intro-text > p { margin-top: 15px; }
+  .intro-entry { margin-top: 24px; }
+  .intro-actions { width: 100%; }
+  .route-map { padding: 14px; box-shadow: 4px 4px 0 #d9eaff; }
+  .route-table th { font-size: .82rem; }
+  .route-table td span { min-width: 44px; }
+  .example-preview figcaption { padding: 12px; }
+  .example-preview table { width: calc(100% - 24px); margin-inline: 12px; }
+  .preview-evidence, .preview-note { margin-inline: 12px; }
+  .panel-head, .input-body, .report-body { padding-inline: 13px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .flow-row { gap: 3px; grid-template-columns: minmax(53px, .65fr) repeat(3, minmax(0, 1fr)); }
+  .flow-cell { padding-inline: 2px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+  
+  
+</head>
+<body>
+  <a class="skip-link" href="#workspace">점검 화면으로 건너뛰기</a>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="#welcome" aria-label="출시전검 시작">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>출시전검</span>
+      </a>
+      <nav class="top-details" aria-label="주 메뉴">
+        <a href="#demo">시연</a>
+        <a href="#mcp">Codex MCP</a>
+        <a href="#guide">점검 범위</a>
+        <a class="top-action" href="#workspace">코드 점검</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="intro" aria-labelledby="welcome">
+      <div class="intro-text">
+        <h1 id="welcome">개인정보는<br><span>어디로 갈까요?</span></h1>
+        <p>출시 전에 입력값이 코드 어디에서 저장되고 외부로 넘어가는지 확인하세요. 수정한 뒤 같은 범위를 다시 점검할 수 있어요.</p>
+        <div class="intro-entry">
+          <div class="intro-actions">
+            <a class="button button-primary" href="#drop-area">파일·폴더 점검</a>
+            <a class="button button-outline" href="#source-code">코드 붙여넣기</a>
+          </div>
+          <p class="local-mode">소스 코드는 브라우저 안에서 분석합니다.</p>
+        </div>
+      </div>
+      <figure class="route-map" aria-labelledby="route-title">
+        <figcaption class="route-head">
+          <h2 id="route-title">가상 일기 앱의 데이터 흐름</h2>
+          <div class="route-versions" role="group" aria-label="데이터 흐름 비교">
+            <button type="button" data-flow-version="before" aria-pressed="true">수정 전</button>
+            <button type="button" data-flow-version="after" aria-pressed="false">수정 후</button>
+          </div>
+        </figcaption>
+        <table class="route-table" aria-describedby="route-summary">
+          <thead><tr><td></td><th scope="col">수집</th><th scope="col">저장</th><th scope="col">외부 전송</th></tr></thead>
+          <tbody>
+            <tr data-flow-field="email">
+              <th scope="row">이메일</th><td data-flow-kind="collection"><span></span></td><td data-flow-kind="storage"><span></span></td><td data-flow-kind="transfer"><span></span></td>
+            </tr>
+            <tr data-flow-field="freeform">
+              <th scope="row">일기 내용</th><td data-flow-kind="collection"><span></span></td><td data-flow-kind="storage"><span></span></td><td data-flow-kind="transfer"><span></span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="route-foot">
+          <p id="route-summary" role="status"></p>
+          <a href="#demo">시연 단계 보기</a>
+        </div>
+      </figure>
+    </section>
+
+    <section id="demo" class="demo" aria-labelledby="demo-heading">
+      <div class="demo-intro">
+        <h2 id="demo-heading">단서를 찾고,<br><span>수정한 코드를 다시 확인하세요.</span></h2>
+        <p>가상 일기 앱에서 이메일과 일기가 서로 다른 경로로 처리되는 것을 확인할 수 있습니다.</p>
+        <ol class="demo-steps" aria-label="시연 단계">
+          <li><button type="button" data-demo-step="input" aria-controls="demo-input" aria-pressed="true"><strong>소스 선택</strong><span>가상 일기 앱의 입력 폼과 서버 코드를 고릅니다.</span></button></li>
+          <li><button type="button" data-demo-step="findings" aria-controls="demo-findings" aria-pressed="false"><strong>근거 확인</strong><span>일기 내용이 외부 요청에 들어가는 줄을 찾습니다.</span></button></li>
+          <li><button type="button" data-demo-step="fix" aria-controls="demo-fix" aria-pressed="false"><strong>수정</strong><span>확인할 파일과 수정 요청을 개발 도구에 전달합니다.</span></button></li>
+          <li><button type="button" data-demo-step="compare" aria-controls="demo-compare" aria-pressed="false"><strong>재점검</strong><span>수정한 예시에서 달라진 단서를 비교합니다.</span></button></li>
+        </ol>
+        <button class="button button-outline" type="button" data-start-example>가상 일기 앱 시연</button>
+      </div>
+      <figure class="example-preview" aria-labelledby="example-preview-caption">
+        <figcaption id="example-preview-caption">
+          <div><small>가상 일기 앱</small><strong id="demo-stage-title" aria-live="polite">점검할 파일</strong></div>
+          <span class="demo-step-number" id="demo-step-number">1 / 4</span>
+        </figcaption>
+        <div id="demo-input" class="demo-detail">
+          <p>입력 폼의 필드와 서버 코드의 요청·저장·전송 위치를 함께 확인합니다.</p>
+          <ul class="demo-files">
+            <li><code>src/diary.html</code><span>이메일·일기 입력 폼</span></li>
+            <li><code>src/diary-handler.js</code><span>요청 처리, DB 저장, 외부 요약 호출</span></li>
+          </ul>
+        </div>
+        <div id="demo-findings" hidden>
+          <p class="preview-note"><strong id="demo-total"></strong> · 문서 확인 1개 포함</p>
+          <table aria-label="가상 일기 앱 수정 전의 항목별 코드 단서 개수">
+            <thead><tr><th scope="col">항목</th><th scope="col">수집</th><th scope="col">저장</th><th scope="col">외부 전송</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">이메일</th><td><span class="preview-count count-in">2</span></td><td><span class="preview-count count-store">1</span></td><td><span class="preview-count count-none">0</span></td></tr>
+              <tr><th scope="row">일기 내용</th><td><span class="preview-count count-in">2</span></td><td><span class="preview-count count-store">1</span></td><td><span class="preview-count count-out">1</span></td></tr>
+            </tbody>
+          </table>
+          <div class="preview-evidence"><span>일기만 외부 요약 요청에 포함됩니다.</span><code>src/diary-handler.js:3</code></div>
+        </div>
+        <div id="demo-fix" class="demo-detail" hidden>
+          <h3>일기 처리 코드의 외부 호출 확인</h3>
+          <p>가상 수정본에서 외부 요약 호출을 제거하고 개인정보 안내 파일을 추가했습니다. 입력 폼과 DB 저장은 그대로 뒀습니다.</p>
+          <button type="button" class="button button-outline" id="demo-copy">예시 수정 프롬프트 복사</button>
+          <p id="demo-copy-status" class="inline-notice" role="status"></p>
+        </div>
+        <div id="demo-compare" class="demo-detail" hidden>
+          <h3 id="demo-comparison-total"></h3>
+          <p id="demo-comparison-counts"></p>
+          <ul class="demo-files" id="demo-comparison-absent"></ul>
+        </div>
+      </figure>
+    </section>
+
+    <div id="workspace" class="workbench" tabindex="-1">
+      <section class="panel input-panel" aria-labelledby="input-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="input-heading">점검할 코드</h2>
+            <p>내 프로젝트 파일을 고르거나 코드를 붙여 넣으세요.</p>
+          </div>
+        </div>
+        <div class="input-body">
+          <div id="drop-area" class="drop-area">
+            <span class="drop-icon" aria-hidden="true"></span>
+            <strong>파일을 여기로 끌어다 놓기</strong>
+            <div class="picker-actions">
+              <button type="button" class="button button-outline" id="pick-files">파일 선택</button>
+              <button type="button" class="button button-outline" id="pick-folder">폴더 선택</button>
+            </div>
+            <input id="file-input" type="file" multiple hidden>
+            <input id="folder-input" type="file" webkitdirectory multiple hidden>
+          </div>
+          <div id="file-list" class="file-list" hidden></div>
+          <label class="input-label" for="source-code">코드 붙여넣기</label>
+          <textarea id="source-code" rows="5" spellcheck="false" placeholder="입력 폼이나 서버 처리 코드를 붙여 넣으세요." maxlength="260000"></textarea>
+          <div id="source-status" class="inline-notice" role="status"></div>
+          <button id="scan" type="button" class="button button-primary button-full" disabled>개인정보 흐름 점검</button>
+          <div id="example-tools" class="example-tools" hidden>
+            <span>가상 일기 앱</span>
+            <button id="example-before" class="text-button" type="button">수정 전</button>
+            <button id="example-after" class="text-button" type="button">수정 후</button>
+            <button id="return-own" class="text-button" type="button">내 코드로 돌아가기</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="results" class="panel result-panel" aria-labelledby="result-heading">
+        <div class="panel-head result-head">
+          <div>
+            <h2 id="result-heading">점검 결과</h2>
+            <p id="result-summary" role="status">입력한 코드에서 찾은 단서와 위치를 볼 수 있습니다.</p>
+          </div>
+          <button id="save-report" type="button" class="button button-outline" hidden>리포트 저장</button>
+        </div>
+
+        <div id="empty-results" class="empty-results">
+          <div class="empty-icon" aria-hidden="true"><span></span><span></span><span></span></div>
+          <h3>첫 점검을 기다리고 있어요</h3>
+          <p>코드를 넣고 점검을 실행하면 항목별 흐름과 확인할 코드 위치가 표시됩니다.</p>
+        </div>
+
+        <div id="report" class="report-body" hidden>
+          <div id="stats" class="stats"></div>
+          <div id="comparison" class="comparison" hidden>
+            <div class="section-heading comparison-heading">
+              <div><h3>기준과 비교</h3><p id="baseline-name"></p></div>
+              <button type="button" id="clear-baseline" class="text-button">비교 해제</button>
+            </div>
+            <div id="delta"></div>
+            <div id="delta-detail"></div>
+          </div>
+          <div class="flow-section">
+            <div class="section-heading">
+              <h3>항목별 흐름</h3>
+              <p>같은 항목으로 분류된 코드 단서를 단계별로 모았습니다.</p>
+            </div>
+            <div id="flow-list"></div>
+          </div>
+          <div class="toolbar">
+            <button id="keep-baseline" class="button button-outline" type="button">비교 기준으로 저장</button>
+            <button id="copy-all" class="button button-primary" type="button">수정 프롬프트 복사</button>
+          </div>
+          <div id="action-status" class="inline-notice" role="status"></div>
+          <div id="finding-section" class="finding-section">
+            <h3>확인할 항목</h3>
+            <div id="filters" class="filters" aria-label="확인할 항목 필터"></div>
+            <div id="findings"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section id="mcp" class="panel guide" aria-labelledby="mcp-heading">
+      <h2 id="mcp-heading">로컬 Codex에서 같은 분석기 사용하기</h2>
+      <p>출시전검 작업 폴더의 Codex에 로컬 MCP <code>chulsi-jeongeom</code>을 등록해 뒀습니다.</p>
+      <ol class="mcp-steps">
+        <li>작업 폴더에서 새 Codex 채팅을 열고 <code>scan_privacy</code>로 수정 전 파일 또는 폴더를 점검하세요.</li>
+        <li>같은 세션에서 <code>compare_privacy</code>에 반환된 <code>baseline_id</code>를 전달해 수정 후 결과를 확인하세요.</li>
+      </ol>
+    </section>
+
+    <section id="guide" class="panel guide" aria-labelledby="guide-heading">
+      <h2 id="guide-heading">점검 범위</h2>
+      <div class="guide-grid">
+        <div>
+          <h3>분석 대상</h3>
+          <p>HTML, JavaScript, TypeScript, Vue, Svelte의 입력 코드와 대표적인 저장·외부 요청 패턴을 확인합니다. 일부 SQL·Prisma 스키마와 기타 소스 파일에서도 같은 규칙을 적용합니다.</p>
+        </div>
+        <div>
+          <h3>직접 확인할 항목</h3>
+          <p>운영 환경의 처리 위치, 실제 전송 데이터, 권한 설정과 처리 근거는 별도로 확인해야 합니다. 표의 단서는 항목명과 코드 패턴을 바탕으로 묶었습니다.</p>
+        </div>
+        <div>
+          <h3>파일 처리</h3>
+          <p>코드는 서버로 전송되지 않고 탭 안에서 처리됩니다. 환경설정·잠금 파일과 빌드 폴더는 건너뜁니다. 저장한 리포트에는 원본 코드가 들어가지 않습니다.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer"><span>출시전검</span><span>개인정보 처리 흐름을 확인하는 출시 준비 도구</span></footer>
+  <dialog id="prompt-dialog" aria-labelledby="prompt-title">
+    <h2 id="prompt-title">수정 프롬프트</h2>
+    <p>아래 내용을 선택해 복사한 뒤 개발 도구에 붙여 넣으세요.</p>
+    <textarea id="prompt-text" rows="9" readonly aria-label="복사할 수정 프롬프트"></textarea>
+    <button type="button" id="close-prompt" class="button button-outline">닫기</button>
+  </dialog>
+<script>(function () {
+  'use strict';
+
+  const MAX_FILE_BYTES = 256 * 1024;
+  const MAX_TOTAL_BYTES = 3 * 1024 * 1024;
+  const MAX_FILES = 120;
+  const SOURCE_EXT = /\.(?:[cm]?[jt]sx?|html?|vue|svelte|sql|prisma|json|py|rb|php)$/i;
+  const EXCLUDED_DIRS = new Set(['node_modules', 'dist', 'build', 'coverage', 'vendor', 'venv']);
+  const POLICY_FILE = /(?:privacy(?:[-_. ]?policy)?|개인정보|처리방침)/i;
+  const LOCK_FILE = /^(?:package-lock|npm-shrinkwrap|composer\.lock|yarn\.lock|pnpm-lock)/i;
+
+  const fields = [
+    ['email', '이메일', ['email', 'emailaddress', 'usermail', 'useremail']],
+    ['name', '이름', ['name', 'fullname', 'realname', 'firstname', 'lastname', 'givenname', 'familyname']],
+    ['phone', '전화번호', ['phone', 'tel', 'mobile', 'phonenumber', 'mobilephone', 'telephone']],
+    ['address', '주소', ['address', 'streetaddress', 'postalcode', 'zipcode', 'shippingaddress']],
+    ['birthday', '생년월일', ['birthday', 'birthdate', 'birthyear', 'dateofbirth', 'dob', 'bday']],
+    ['password', '비밀번호', ['password', 'passwd', 'newpassword', 'currentpassword', 'passwordhash']],
+    ['freeform', '자유 입력', ['message', 'note', 'notes', 'journal', 'entry', 'diary', 'prompt', 'comment']],
+    ['identifier', '계정 식별자', ['userid', 'username', 'accountid', 'customerid', 'memberid']],
+    ['unknown', '항목 확인 필요', []],
+  ];
+
+  const byAlias = new Map(fields.flatMap(([id, , aliases]) => aliases.map(alias => [alias, id])));
+  const fieldLabels = new Map(fields.map(([id, label]) => [id, label]));
+  const kindLabels = { collection: '수집', storage: '저장', transfer: '외부 전송', review: '문서 확인' };
+  const categoryOrder = ['collection', 'storage', 'transfer', 'review'];
+  const IDENT = '[A-Za-z_][A-Za-z_0-9]*';
+  const HTML_FIELDS = /\b(?:name|autocomplete|type)\s*=\s*["']([\w-]+)["']/gi;
+  const HTML_INPUT = /<(?:input|textarea|select)\b[\s\S]{0,750}?>/gi;
+  const DATA_GET = /\b[\w.]*?(?:formData|form|searchParams)\s*\.\s*get\s*\(\s*["']([\w-]+)["']\s*\)/gi;
+  const BODY_FIELD = /\b(?:req|request|ctx)\s*\.\s*body\s*(?:\?\.|\.)\s*([\w-]+)\b/gi;
+  const BODY_DESTRUCTURE = /\{([^{}\n]{1,350})\}\s*=\s*(?:await\s+)?(?:\w+\.)?(?:request|req|ctx)\.(?:body\b|json\s*\()/gi;
+  const STORE_CALL = /(?:\b(?:localStorage|sessionStorage)\s*\.\s*setItem\s*\(|\.(?:insert|insertOne|insertMany|upsert|updateOne)\s*\(|\b(?:setDoc|addDoc|updateDoc)\s*\(|\b(?:prisma|db)\.[\w.]+\.(?:create|createMany|update)\s*\()/gi;
+  const SQL_FIELD = /^\s*["`]?([a-z_][a-z_0-9]*)["`]?\s+(?:VARCHAR|TEXT|STRING|CHAR|DATE|TIMESTAMP|INT|UUID)\b/gim;
+  const URL_CALL = /\b(?:fetch|axios(?:\.(?:post|get|put|patch|request))?|requests\.(?:post|put|patch|get))\s*\(\s*["'`](https?:\/\/[^"'`\s]+)["'`]/gi;
+  const SDK_CALL = /\b(?:openai|anthropic|genAI|gemini)\s*\.\s*(?:[A-Za-z_][\w]*\s*\.\s*){0,3}(?:create|generateContent|invoke)\s*\(|\bmodel\s*\.\s*generateContent\s*\(/gi;
+
+  function normalizeField(value) {
+    return byAlias.get(value.toLowerCase().replace(/[^a-z0-9]/g, ''));
+  }
+
+  function fieldIds(value) {
+    return new Set(Array.from(value.matchAll(new RegExp(IDENT, 'g')), match => normalizeField(match[0])).filter(Boolean));
+  }
+
+  function isExcludedPathPart(part) {
+    return part.startsWith('.') || EXCLUDED_DIRS.has(part.toLowerCase());
+  }
+
+  function isSourceFile(path) {
+    const parts = path.replace(/\\/g, '/').split('/').filter(Boolean);
+    const name = parts.at(-1) || '';
+    if (parts.some(isExcludedPathPart)) return false;
+    if (LOCK_FILE.test(name) || /(?:\.min\.js|\.map|\.d\.ts)$/i.test(name)) return false;
+    return SOURCE_EXT.test(name) || (/\.(?:md|txt)$/i.test(name) && POLICY_FILE.test(name));
+  }
+
+  function lineNumbers(source) {
+    const starts = [0];
+    for (let i = 0; i < source.length; i++) {
+      if (source[i] === '\n') starts.push(i + 1);
+    }
+    return index => {
+      let first = 0;
+      let last = starts.length;
+      while (first < last) {
+        const mid = Math.floor((first + last) / 2);
+        if (starts[mid] <= index) first = mid + 1;
+        else last = mid;
+      }
+      return first;
+    };
+  }
+
+  function stripComments(source) {
+    return source
+      .replace(/\/\*[\s\S]*?\*\//g, value => value.replace(/[^\r\n]/g, ' '))
+      .replace(/^\s*(?:\/\/|<!--|--\s|#\s)[^\n]*/gm, value => value.replace(/[^\r\n]/g, ' '));
+  }
+
+  function callText(source, start) {
+    const open = source.indexOf('(', start);
+    if (open < 0) return '';
+    const lengthLimit = Math.min(source.length, open + 1100);
+    let depth = 0;
+    let quote = null;
+    for (let i = open; i < lengthLimit; i++) {
+      const char = source[i];
+      if (quote) {
+        if (char === '\\') i++;
+        else if (char === quote) quote = null;
+        continue;
+      }
+      if (char === '"' || char === "'" || char === '`') quote = char;
+      else if (char === '(') depth++;
+      else if (char === ')' && --depth === 0) return source.slice(open + 1, i);
+    }
+    return source.slice(open + 1, lengthLimit).split('\n').slice(0, 6).join('\n');
+  }
+
+  function readCollection(source, add) {
+    for (const tag of source.matchAll(HTML_INPUT)) {
+      const names = Array.from(tag[0].matchAll(HTML_FIELDS));
+      const hasExplicitField = names.some(match => /^(?:name|autocomplete)/i.test(match[0]) && normalizeField(match[1]));
+      for (const match of names) {
+        const id = normalizeField(match[1]);
+        if (id && (!hasExplicitField || !/^type/i.test(match[0]))) add('collection', id, tag.index, '입력 요소');
+      }
+    }
+    for (const pattern of [DATA_GET, BODY_FIELD]) {
+      for (const match of source.matchAll(pattern)) {
+        const id = normalizeField(match[1]);
+        if (id) add('collection', id, match.index, '요청 입력');
+      }
+    }
+    for (const match of source.matchAll(BODY_DESTRUCTURE)) {
+      for (const id of fieldIds(match[1])) add('collection', id, match.index, '요청 입력');
+    }
+  }
+
+  function readStorage(source, add) {
+    for (const match of source.matchAll(STORE_CALL)) {
+      const ids = fieldIds(callText(source, match.index));
+      const place = /(?:localStorage|sessionStorage)/.test(match[0]) ? '브라우저 저장소' : 'DB 저장 호출';
+      for (const id of ids) add('storage', id, match.index, place);
+    }
+    for (const match of source.matchAll(SQL_FIELD)) {
+      const id = normalizeField(match[1]);
+      if (id) add('storage', id, match.index, '스키마 필드');
+    }
+  }
+
+  function readTransfers(source, add) {
+    for (const match of source.matchAll(URL_CALL)) {
+      let hostname;
+      try { hostname = new URL(match[1]).hostname; } catch { continue; }
+      const ids = fieldIds(callText(source, match.index).replace(match[1], ''));
+      for (const id of ids.size ? ids : ['unknown']) add('transfer', id, match.index, hostname);
+    }
+    for (const match of source.matchAll(SDK_CALL)) {
+      const sdk = match[0].split('.')[0].trim();
+      const ids = fieldIds(callText(source, match.index));
+      for (const id of ids.size ? ids : ['unknown']) add('transfer', id, match.index, `${sdk} SDK`);
+    }
+  }
+
+  const actions = {
+    collection: '이 필드가 기능에 꼭 필요한지 확인하고, 수집 목적과 이용자 안내를 실제 사용 흐름과 맞춰 주세요.',
+    storage: '저장 목적, 조회 권한, 보관 기간과 삭제 경로를 확인하고 필요한 항목만 남겨 주세요.',
+    transfer: '요청 본문에 들어가는 항목과 수신 서비스를 확인하고, 전송을 최소화해 주세요. 처리 위치와 보관 설정은 운영 환경에서 확인해 주세요.',
+    review: '코드에서 발견한 항목을 현재 이용자 안내와 대조하고, 실제 처리 목적과 외부 서비스 사용을 최신 문서에 반영해 주세요.',
+  };
+
+  const reason = {
+    collection: '입력 요소나 요청을 읽는 코드에서 이 항목을 확인했습니다.',
+    storage: '저장 호출이나 스키마에 같은 이름의 항목이 있습니다.',
+    transfer: '외부 요청 또는 AI SDK 호출이 있습니다. 코드만으로 실제 처리 목적과 지역을 확정할 수 없습니다.',
+    review: '선택한 파일에서 처리방침을 식별하지 못했습니다. 별도로 게시한 문서도 함께 확인해 주세요.',
+  };
+
+  function fingerprint(kind, field, path, destination) {
+    return JSON.stringify([kind, field, path, destination]);
+  }
+
+  function analyze(files) {
+    const found = new Map();
+    let policyFiles = 0;
+    for (const file of files) {
+      const basename = file.path.split('/').at(-1);
+      if ((/\.(?:md|txt|html?)$/i.test(basename) && POLICY_FILE.test(basename))
+        || /(?:^|\/)(?:privacy|privacy-policy|개인정보|처리방침)\/(?:index|page)\.[jt]sx?$/i.test(file.path)) policyFiles++;
+      if (/\.(?:md|txt)$/i.test(basename)) continue;
+      const source = stripComments(String(file.content || ''));
+      const lineAt = lineNumbers(source);
+      function add(kind, field, index, destination) {
+        const key = fingerprint(kind, field, file.path, destination);
+        const line = lineAt(index);
+        const prior = found.get(key);
+        if (prior) {
+          if (!prior.lines.includes(line)) prior.lines.push(line);
+        } else {
+          found.set(key, { key, kind, field, path: file.path, destination, lines: [line] });
+        }
+      }
+      readCollection(source, add);
+      readStorage(source, add);
+      readTransfers(source, add);
+    }
+    const includesPersonal = Array.from(found.values()).some(item => item.field !== 'unknown');
+    if (includesPersonal && !policyFiles) {
+      const key = fingerprint('review', 'unknown', '', '처리방침 대조');
+      found.set(key, { key, kind: 'review', field: 'unknown', path: '', destination: '처리방침 대조', lines: [] });
+    }
+    const findings = Array.from(found.values(), item => ({
+      ...item,
+      line: item.lines[0] ?? null,
+      label: item.kind === 'review' ? '처리방침 대조' : fieldLabels.get(item.field),
+      reason: reason[item.kind],
+      action: actions[item.kind],
+    })).sort((a, b) => categoryOrder.indexOf(a.kind) - categoryOrder.indexOf(b.kind)
+      || a.path.localeCompare(b.path) || (a.line ?? 0) - (b.line ?? 0));
+    const counts = Object.fromEntries(categoryOrder.map(kind => [kind, findings.filter(item => item.kind === kind).length]));
+    const groups = fields.map(([id, label]) => ({
+      id,
+      label,
+      stages: Object.fromEntries(categoryOrder.slice(0, 3).map(kind => [kind, findings.filter(item => item.kind === kind && item.field === id)])),
+    })).filter(group => Object.values(group.stages).some(stage => stage.length));
+    return { findings, counts, groups, fileCount: files.length, policyFiles };
+  }
+
+  function compare(before, after) {
+    const beforeIds = new Set(before.findings.map(item => item.key));
+    const afterIds = new Set(after.findings.map(item => item.key));
+    return {
+      added: after.findings.filter(item => !beforeIds.has(item.key)),
+      absent: before.findings.filter(item => !afterIds.has(item.key)),
+      unchanged: after.findings.filter(item => beforeIds.has(item.key)),
+    };
+  }
+
+  function promptFor(items) {
+    if (!items.length) return '';
+    const details = items.map(item => {
+      const location = item.path ? `${item.path}${item.line ? `:${item.line}` : ''} · ` : '';
+      return `- [${kindLabels[item.kind]}] ${location}${item.label} (${item.destination}) — ${item.action}`;
+    });
+    return [
+      '아래는 출시 전 개인정보 처리 흐름 점검에서 찾은 코드 단서입니다.',
+      '관련 코드와 운영 설정을 먼저 확인해 주세요. 수정이 필요한 이유와 수정 범위를 제안하고, 확인할 수 없는 내용은 질문으로 남겨 주세요.',
+      '',
+      ...details,
+      '',
+      '수정한 뒤 같은 입력과 파일 범위로 재점검할 수 있도록, 변경한 파일과 확인 방법을 정리해 주세요.',
+    ].join('\n');
+  }
+
+  const api = { analyze, compare, promptFor, isSourceFile, isExcludedPathPart, kindLabels, MAX_FILE_BYTES, MAX_TOTAL_BYTES, MAX_FILES };
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else window.ReleasePrivacy = api;
+})();
+</script>
+<script>(function () {
+  'use strict';
+
+  const privacy = window.ReleasePrivacy;
+  const get = id => document.getElementById(id);
+  const box = {
+    source: get('source-code'), input: get('file-input'), folder: get('folder-input'),
+    drop: get('drop-area'), fileList: get('file-list'), sourceStatus: get('source-status'),
+    scan: get('scan'), exampleTools: get('example-tools'), before: get('example-before'), after: get('example-after'),
+    summary: get('result-summary'), empty: get('empty-results'), report: get('report'),
+    stats: get('stats'), flow: get('flow-list'), findings: get('findings'), filters: get('filters'),
+    compare: get('comparison'), baselineName: get('baseline-name'), delta: get('delta'), deltaDetail: get('delta-detail'),
+    save: get('save-report'), copy: get('copy-all'), action: get('action-status'),
+    keep: get('keep-baseline'),
+    dialog: get('prompt-dialog'), prompt: get('prompt-text'),
+  };
+
+  const examples = {
+    before: [
+      { path: 'src/diary.html', content: '<form><input name="email" type="email"><textarea name="journal"></textarea></form>' },
+      { path: 'src/diary-handler.js', content: [
+        'const { email, journal } = await request.json();',
+        'await db.from("diary").insert({ email, journal });',
+        'await fetch("https://model.example/api/summary", {',
+        '  method: "POST", body: JSON.stringify({ journal })',
+        '});',
+      ].join('\n') },
+    ],
+    after: [
+      { path: 'src/diary.html', content: '<form><input name="email" type="email"><textarea name="journal"></textarea></form>' },
+      { path: 'src/diary-handler.js', content: [
+        'const { email, journal } = await request.json();',
+        'await db.from("diary").insert({ email, journal });',
+        'return { saved: true };',
+      ].join('\n') },
+      { path: 'docs/privacy-policy.md', content: '# 가상 일기 앱의 개인정보 안내 문서 예시\n이메일과 일기를 사용자 계정 및 보관 기능에 사용합니다.' },
+    ],
+  };
+
+  const files = new Map();
+  const encoder = new TextEncoder();
+  const FILTERS = ['collection', 'storage', 'transfer', 'review'];
+  const FLOW = FILTERS.slice(0, 3);
+  const stageLabel = { collection: '수집', storage: '저장', transfer: '외부 전송', review: '문서 확인' };
+  let demo = null;
+  let lastScan = null;
+  const baselines = { sample: null, own: null };
+  let activeFilter = 'all';
+  let loadingFiles = false;
+
+  function make(tag, className, value) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (value !== undefined) el.textContent = value;
+    return el;
+  }
+
+  function button(label, className, action) {
+    const item = make('button', className, label);
+    item.type = 'button';
+    item.addEventListener('click', action);
+    return item;
+  }
+
+  function renderedLocation(item) {
+    if (!item.path) return '';
+    return `${item.path}${item.line ? `:${item.line}` : ''}`;
+  }
+
+  function syncInputs() {
+    const list = demo ? examples[demo] : Array.from(files.values());
+    box.fileList.replaceChildren();
+    box.fileList.hidden = list.length === 0;
+    for (const item of list) {
+      const row = make('div', 'file-row');
+      row.append(make('span', '', item.path));
+      if (!demo) {
+        const remove = button('제외', 'text-button', () => {
+          files.delete(item.path);
+          invalidate();
+          syncInputs();
+        });
+        remove.setAttribute('aria-label', `${item.path} 제외`);
+        row.append(remove);
+      }
+      box.fileList.append(row);
+    }
+    box.exampleTools.hidden = !demo;
+    box.before.setAttribute('aria-pressed', String(demo === 'before'));
+    box.after.setAttribute('aria-pressed', String(demo === 'after'));
+    box.scan.disabled = loadingFiles || (!demo && !files.size && !box.source.value.trim());
+  }
+
+  function invalidate() {
+    if (!lastScan) return;
+    box.summary.textContent = '입력이 바뀌었습니다. 점검 버튼을 눌러 결과를 갱신하세요.';
+    box.keep.disabled = true;
+    box.copy.disabled = true;
+    box.save.disabled = true;
+  }
+
+  async function receiveFiles(selected) {
+    if (loadingFiles) return;
+    loadingFiles = true;
+    demo = null;
+    syncInputs();
+    let loaded = 0;
+    let skipped = 0;
+    let bytes = Array.from(files.values()).reduce((total, file) => total + file.bytes, 0);
+    try {
+      for (const file of selected) {
+        const path = file.webkitRelativePath || file.name;
+        const previous = files.get(path);
+        const nextSize = bytes - (previous?.bytes ?? 0) + file.size;
+        if (!privacy.isSourceFile(path) || file.size > privacy.MAX_FILE_BYTES
+          || nextSize > privacy.MAX_TOTAL_BYTES || (!previous && files.size >= privacy.MAX_FILES)) {
+          skipped++;
+          continue;
+        }
+        try {
+          const content = await file.text();
+          if (content.includes('\0')) {
+            skipped++;
+            continue;
+          }
+          files.set(path, { path, content, bytes: file.size });
+          bytes = nextSize;
+          loaded++;
+        } catch {
+          skipped++;
+        }
+      }
+    } finally {
+      loadingFiles = false;
+      const ignored = skipped ? ` · 형식 또는 크기 제한으로 ${skipped}개 제외` : '';
+      box.sourceStatus.textContent = `소스 파일 ${loaded}개를 준비했습니다${ignored}.`;
+      invalidate();
+      syncInputs();
+    }
+  }
+
+  function inputFiles() {
+    if (demo) return examples[demo];
+    const selected = Array.from(files.values());
+    const pasted = box.source.value;
+    if (!pasted.trim()) return selected;
+    const bytes = encoder.encode(pasted).length;
+    const selectedBytes = selected.reduce((total, file) => total + file.bytes, 0);
+    if (bytes > privacy.MAX_FILE_BYTES || selectedBytes + bytes > privacy.MAX_TOTAL_BYTES) {
+      throw new Error('붙여넣은 코드가 크기 제한을 넘었습니다. 256 KB 이하로 줄이거나 파일 수를 줄여 주세요.');
+    }
+    return [...selected, { path: '붙여넣은 코드', content: pasted }];
+  }
+
+  function showStats(summary) {
+    box.stats.replaceChildren(...FILTERS.map(kind => {
+      const stat = make('div', 'stat');
+      stat.dataset.kind = kind;
+      stat.append(make('small', '', stageLabel[kind]), make('strong', '', String(summary.counts[kind])));
+      return stat;
+    }));
+  }
+
+  function showFlow(summary) {
+    if (!summary.groups.length) {
+      box.flow.replaceChildren(make('p', 'finding-empty', '선택한 코드에서 수집·저장·외부 전송 단서를 찾지 못했습니다.'));
+      return;
+    }
+    box.flow.replaceChildren(...summary.groups.map(group => {
+      const row = make('div', 'flow-row');
+      row.append(make('strong', '', group.label));
+      for (const stage of FLOW) {
+        const count = group.stages[stage].length;
+        const entry = make('span', `flow-cell${count ? ' is-found' : ''}`, count ? `${stageLabel[stage]} ${count}` : `${stageLabel[stage]} —`);
+        entry.dataset.kind = stage;
+        row.append(entry);
+      }
+      return row;
+    }));
+  }
+
+  function findingCard(item) {
+    const card = make('article', 'finding');
+    const title = make('h4');
+    title.append(make('span', 'tag', stageLabel[item.kind]), make('span', '', item.label));
+    card.append(title);
+    const where = [renderedLocation(item), item.destination].filter(Boolean).join(' · ');
+    if (where) card.append(make('p', 'location', where));
+    card.append(make('p', '', item.reason), make('p', 'next-action', item.action));
+    return card;
+  }
+
+  function showFindings() {
+    const summary = lastScan.summary;
+    box.filters.replaceChildren(...['all', ...FILTERS].map(kind => {
+      const label = kind === 'all' ? `전체 ${summary.findings.length}` : `${stageLabel[kind]} ${summary.counts[kind]}`;
+      const tab = button(label, 'filter', () => {
+        activeFilter = kind;
+        showFindings();
+        box.filters.querySelector('[aria-pressed="true"]')?.focus();
+      });
+      tab.setAttribute('aria-pressed', String(kind === activeFilter));
+      return tab;
+    }));
+    const visible = summary.findings.filter(item => activeFilter === 'all' || item.kind === activeFilter);
+    box.findings.replaceChildren(...(visible.length ? visible.map(findingCard) : [
+      make('p', 'finding-empty', '이 범위에서 표시할 단서가 없습니다. 실제 설정과 다른 코드 경로는 별도로 확인하세요.'),
+    ]));
+  }
+
+  function showDelta() {
+    const baseline = baselines[lastScan.kind];
+    box.compare.hidden = !baseline;
+    if (!baseline) return;
+    const delta = privacy.compare(baseline.summary, lastScan.summary);
+    box.baselineName.textContent = `기준: ${baseline.label} (${baseline.summary.fileCount}개 파일)`;
+    const counts = make('div', 'delta-counts');
+    counts.append(
+      make('strong', '', `새 단서 ${delta.added.length}`),
+      make('strong', '', `이번에 안 보인 단서 ${delta.absent.length}`),
+      make('span', '', `변화 없음 ${delta.unchanged.length}`),
+    );
+    box.delta.replaceChildren(counts);
+    const list = make('ul', 'delta-list');
+    for (const [label, items] of [['추가', delta.added], ['이번에 안 보임', delta.absent]]) {
+      for (const item of items.slice(0, 4)) {
+        list.append(make('li', '', `${label} · ${stageLabel[item.kind]} · ${item.label} · ${renderedLocation(item) || item.destination}`));
+      }
+      if (items.length > 4) list.append(make('li', '', `외 ${items.length - 4}개는 저장한 리포트에서 볼 수 있습니다.`));
+    }
+    box.deltaDetail.replaceChildren(...(list.childElementCount ? [list] : []));
+  }
+
+  function renderResult() {
+    const summary = lastScan.summary;
+    box.empty.hidden = true;
+    box.report.hidden = false;
+    box.save.hidden = false;
+    box.save.disabled = false;
+    box.keep.disabled = false;
+    box.copy.disabled = summary.findings.length === 0;
+    box.action.textContent = '';
+    box.summary.textContent = `${lastScan.label} · ${summary.fileCount}개 파일 · 코드 단서 ${summary.findings.length}개`;
+    showStats(summary);
+    showFlow(summary);
+    showDelta();
+    showFindings();
+  }
+
+  function run() {
+    let selected;
+    try {
+      selected = inputFiles();
+    } catch (error) {
+      box.sourceStatus.textContent = error.message;
+      return;
+    }
+    if (!selected.length) return;
+    const label = demo ? `가상 일기 앱 · ${demo === 'before' ? '수정 전' : '수정 후'}` : '내 프로젝트';
+    lastScan = { label, kind: demo ? 'sample' : 'own', summary: privacy.analyze(selected) };
+    activeFilter = 'all';
+    renderResult();
+  }
+
+  function sample(version, includeBaseline = false) {
+    demo = version;
+    if (includeBaseline) baselines.sample = { label: '가상 일기 앱 · 수정 전', summary: privacy.analyze(examples.before) };
+    box.sourceStatus.textContent = '가상 예시만 점검합니다. 입력해 둔 내 코드는 분석에 섞이지 않습니다.';
+    syncInputs();
+    run();
+  }
+
+  function saveReport() {
+    if (!lastScan) return;
+    const baseline = baselines[lastScan.kind];
+    const snapshot = {
+      title: '출시전검 점검 기록',
+      source: lastScan.label,
+      scopes: lastScan.summary.counts,
+      fileCount: lastScan.summary.fileCount,
+      evidence: lastScan.summary.findings.map(({ key, ...item }) => item),
+      comparison: baseline ? privacy.compare(baseline.summary, lastScan.summary) : undefined,
+      limits: '문자열과 코드 패턴을 기준으로 찾은 단서입니다. 적용 범위, 데이터 이동 및 설정은 직접 확인해야 합니다.',
+    };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json;charset=utf-8' }));
+    const anchor = make('a');
+    anchor.href = url;
+    anchor.download = '출시전검_점검리포트.json';
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    box.action.textContent = '점검 리포트를 저장했습니다.';
+  }
+
+  async function copyPrompt(prompt, status) {
+    if (!prompt) return;
+    try {
+      await navigator.clipboard.writeText(prompt);
+      status.textContent = '수정 프롬프트를 복사했습니다.';
+    } catch {
+      box.prompt.value = prompt;
+      box.dialog.showModal();
+      box.prompt.focus();
+      box.prompt.select();
+    }
+  }
+
+  const demoSteps = [...document.querySelectorAll('[data-demo-step]')];
+  const demoTitles = {
+    input: '점검할 파일', findings: '수정 전 개인정보 흐름',
+    fix: '수정 요청', compare: '수정 전후 비교',
+  };
+  const demoReports = new Map();
+
+  function getDemoReport(version) {
+    if (!demoReports.has(version)) demoReports.set(version, privacy.analyze(examples[version]));
+    return demoReports.get(version);
+  }
+
+  const routeVersions = [...document.querySelectorAll('[data-flow-version]')];
+  const routeRows = [...document.querySelectorAll('[data-flow-field]')];
+
+  function showRoute(version) {
+    const report = getDemoReport(version);
+    for (const button of routeVersions) {
+      button.setAttribute('aria-pressed', String(button.dataset.flowVersion === version));
+    }
+    for (const row of routeRows) {
+      const group = report.groups.find(item => item.id === row.dataset.flowField);
+      for (const cell of row.querySelectorAll('[data-flow-kind]')) {
+        const findings = group?.stages[cell.dataset.flowKind].length ?? 0;
+        cell.dataset.present = String(findings > 0);
+        cell.firstElementChild.textContent = findings ? `${findings}개` : '없음';
+      }
+    }
+    get('route-summary').textContent = version === 'before'
+      ? `단서 ${report.findings.length}개 · 일기만 외부 요약 요청에 포함`
+      : `단서 ${report.findings.length}개 · 외부 요약 요청 제거`;
+  }
+
+  function showDemoStep(selected) {
+    const stage = selected.dataset.demoStep;
+    get('demo-stage-title').textContent = demoTitles[stage];
+    get('demo-step-number').textContent = `${demoSteps.indexOf(selected) + 1} / ${demoSteps.length}`;
+    for (const step of demoSteps) {
+      step.setAttribute('aria-pressed', String(step === selected));
+      get(step.getAttribute('aria-controls')).hidden = step !== selected;
+    }
+    if (stage === 'findings') {
+      get('demo-total').textContent = `단서 ${getDemoReport('before').findings.length}개`;
+    }
+    if (stage === 'compare') {
+      const before = getDemoReport('before');
+      const after = getDemoReport('after');
+      const delta = privacy.compare(before, after);
+      get('demo-comparison-total').textContent = `${before.findings.length}개 → ${after.findings.length}개`;
+      get('demo-comparison-counts').textContent = `새 단서 ${delta.added.length}개 · 이번에 안 보인 단서 ${delta.absent.length}개 · 유지 ${delta.unchanged.length}개`;
+      get('demo-comparison-absent').replaceChildren(...delta.absent.map(item => {
+        const row = make('li');
+        row.append(make('strong', '', stageLabel[item.kind]), make('code', '', renderedLocation(item) || item.label));
+        return row;
+      }));
+    }
+  }
+
+  routeVersions.forEach(button => button.addEventListener('click', () => showRoute(button.dataset.flowVersion)));
+  showRoute('before');
+  demoSteps.forEach(step => step.addEventListener('click', () => showDemoStep(step)));
+  get('demo-copy').addEventListener('click', () => {
+    void copyPrompt(privacy.promptFor(getDemoReport('before').findings), get('demo-copy-status'));
+  });
+
+  get('pick-files').addEventListener('click', () => box.input.click());
+  get('pick-folder').addEventListener('click', () => box.folder.click());
+  for (const picker of [box.input, box.folder]) {
+    picker.addEventListener('change', () => {
+      const received = Array.from(picker.files);
+      picker.value = '';
+      if (received.length) void receiveFiles(received);
+    });
+  }
+  box.drop.addEventListener('dragover', event => {
+    event.preventDefault();
+    box.drop.classList.add('is-dragged');
+  });
+  box.drop.addEventListener('dragleave', () => box.drop.classList.remove('is-dragged'));
+  box.drop.addEventListener('drop', event => {
+    event.preventDefault();
+    box.drop.classList.remove('is-dragged');
+    void receiveFiles(Array.from(event.dataTransfer.files));
+  });
+  box.source.addEventListener('input', () => {
+    demo = null;
+    box.sourceStatus.textContent = '';
+    invalidate();
+    syncInputs();
+  });
+  box.scan.addEventListener('click', run);
+  document.querySelectorAll('[data-start-example]').forEach(control => {
+    control.addEventListener('click', () => {
+      sample('before', true);
+      get('workspace').scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
+  });
+  box.before.addEventListener('click', () => sample('before'));
+  box.after.addEventListener('click', () => sample('after'));
+  get('return-own').addEventListener('click', () => {
+    demo = null;
+    invalidate();
+    box.sourceStatus.textContent = '';
+    syncInputs();
+    box.source.focus();
+  });
+  box.keep.addEventListener('click', () => {
+    if (!lastScan) return;
+    baselines[lastScan.kind] = lastScan;
+    showDelta();
+    box.action.textContent = '현재 결과를 비교 기준으로 저장했습니다.';
+  });
+  get('clear-baseline').addEventListener('click', () => {
+    baselines[lastScan.kind] = null;
+    showDelta();
+  });
+  box.save.addEventListener('click', saveReport);
+  box.copy.addEventListener('click', () => {
+    if (lastScan) void copyPrompt(privacy.promptFor(lastScan.summary.findings), box.action);
+  });
+  get('close-prompt').addEventListener('click', () => box.dialog.close());
+  syncInputs();
+})();
+</script>
+</body>
+</html>

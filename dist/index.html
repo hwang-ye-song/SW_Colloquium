@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f9fcff">
+  <meta name="description" content="내 서비스 코드에서 개인정보의 수집, 저장, 외부 전송 단서를 찾아 정리합니다.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>출시전검 | 개인정보 흐름 점검</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="privacy.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">점검 화면으로 건너뛰기</a>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="#welcome" aria-label="출시전검 시작">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>출시전검</span>
+      </a>
+      <nav class="top-details" aria-label="주 메뉴">
+        <a href="#demo">시연</a>
+        <a href="#mcp">Codex MCP</a>
+        <a href="#guide">점검 범위</a>
+        <a class="top-action" href="#workspace">코드 점검</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="intro" aria-labelledby="welcome">
+      <div class="intro-text">
+        <h1 id="welcome">개인정보는<br><span>어디로 갈까요?</span></h1>
+        <p>출시 전에 입력값이 코드 어디에서 저장되고 외부로 넘어가는지 확인하세요. 수정한 뒤 같은 범위를 다시 점검할 수 있어요.</p>
+        <div class="intro-entry">
+          <div class="intro-actions">
+            <a class="button button-primary" href="#drop-area">파일·폴더 점검</a>
+            <a class="button button-outline" href="#source-code">코드 붙여넣기</a>
+          </div>
+          <p class="local-mode">소스 코드는 브라우저 안에서 분석합니다.</p>
+        </div>
+      </div>
+      <figure class="route-map" aria-labelledby="route-title">
+        <figcaption class="route-head">
+          <h2 id="route-title">가상 일기 앱의 데이터 흐름</h2>
+          <div class="route-versions" role="group" aria-label="데이터 흐름 비교">
+            <button type="button" data-flow-version="before" aria-pressed="true">수정 전</button>
+            <button type="button" data-flow-version="after" aria-pressed="false">수정 후</button>
+          </div>
+        </figcaption>
+        <table class="route-table" aria-describedby="route-summary">
+          <thead><tr><td></td><th scope="col">수집</th><th scope="col">저장</th><th scope="col">외부 전송</th></tr></thead>
+          <tbody>
+            <tr data-flow-field="email">
+              <th scope="row">이메일</th><td data-flow-kind="collection"><span></span></td><td data-flow-kind="storage"><span></span></td><td data-flow-kind="transfer"><span></span></td>
+            </tr>
+            <tr data-flow-field="freeform">
+              <th scope="row">일기 내용</th><td data-flow-kind="collection"><span></span></td><td data-flow-kind="storage"><span></span></td><td data-flow-kind="transfer"><span></span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="route-foot">
+          <p id="route-summary" role="status"></p>
+          <a href="#demo">시연 단계 보기</a>
+        </div>
+      </figure>
+    </section>
+
+    <section id="demo" class="demo" aria-labelledby="demo-heading">
+      <div class="demo-intro">
+        <h2 id="demo-heading">단서를 찾고,<br><span>수정한 코드를 다시 확인하세요.</span></h2>
+        <p>가상 일기 앱에서 이메일과 일기가 서로 다른 경로로 처리되는 것을 확인할 수 있습니다.</p>
+        <ol class="demo-steps" aria-label="시연 단계">
+          <li><button type="button" data-demo-step="input" aria-controls="demo-input" aria-pressed="true"><strong>소스 선택</strong><span>가상 일기 앱의 입력 폼과 서버 코드를 고릅니다.</span></button></li>
+          <li><button type="button" data-demo-step="findings" aria-controls="demo-findings" aria-pressed="false"><strong>근거 확인</strong><span>일기 내용이 외부 요청에 들어가는 줄을 찾습니다.</span></button></li>
+          <li><button type="button" data-demo-step="fix" aria-controls="demo-fix" aria-pressed="false"><strong>수정</strong><span>확인할 파일과 수정 요청을 개발 도구에 전달합니다.</span></button></li>
+          <li><button type="button" data-demo-step="compare" aria-controls="demo-compare" aria-pressed="false"><strong>재점검</strong><span>수정한 예시에서 달라진 단서를 비교합니다.</span></button></li>
+        </ol>
+        <button class="button button-outline" type="button" data-start-example>가상 일기 앱 시연</button>
+      </div>
+      <figure class="example-preview" aria-labelledby="example-preview-caption">
+        <figcaption id="example-preview-caption">
+          <div><small>가상 일기 앱</small><strong id="demo-stage-title" aria-live="polite">점검할 파일</strong></div>
+          <span class="demo-step-number" id="demo-step-number">1 / 4</span>
+        </figcaption>
+        <div id="demo-input" class="demo-detail">
+          <p>입력 폼의 필드와 서버 코드의 요청·저장·전송 위치를 함께 확인합니다.</p>
+          <ul class="demo-files">
+            <li><code>src/diary.html</code><span>이메일·일기 입력 폼</span></li>
+            <li><code>src/diary-handler.js</code><span>요청 처리, DB 저장, 외부 요약 호출</span></li>
+          </ul>
+        </div>
+        <div id="demo-findings" hidden>
+          <p class="preview-note"><strong id="demo-total"></strong> · 문서 확인 1개 포함</p>
+          <table aria-label="가상 일기 앱 수정 전의 항목별 코드 단서 개수">
+            <thead><tr><th scope="col">항목</th><th scope="col">수집</th><th scope="col">저장</th><th scope="col">외부 전송</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">이메일</th><td><span class="preview-count count-in">2</span></td><td><span class="preview-count count-store">1</span></td><td><span class="preview-count count-none">0</span></td></tr>
+              <tr><th scope="row">일기 내용</th><td><span class="preview-count count-in">2</span></td><td><span class="preview-count count-store">1</span></td><td><span class="preview-count count-out">1</span></td></tr>
+            </tbody>
+          </table>
+          <div class="preview-evidence"><span>일기만 외부 요약 요청에 포함됩니다.</span><code>src/diary-handler.js:3</code></div>
+        </div>
+        <div id="demo-fix" class="demo-detail" hidden>
+          <h3>일기 처리 코드의 외부 호출 확인</h3>
+          <p>가상 수정본에서 외부 요약 호출을 제거하고 개인정보 안내 파일을 추가했습니다. 입력 폼과 DB 저장은 그대로 뒀습니다.</p>
+          <button type="button" class="button button-outline" id="demo-copy">예시 수정 프롬프트 복사</button>
+          <p id="demo-copy-status" class="inline-notice" role="status"></p>
+        </div>
+        <div id="demo-compare" class="demo-detail" hidden>
+          <h3 id="demo-comparison-total"></h3>
+          <p id="demo-comparison-counts"></p>
+          <ul class="demo-files" id="demo-comparison-absent"></ul>
+        </div>
+      </figure>
+    </section>
+
+    <div id="workspace" class="workbench" tabindex="-1">
+      <section class="panel input-panel" aria-labelledby="input-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="input-heading">점검할 코드</h2>
+            <p>내 프로젝트 파일을 고르거나 코드를 붙여 넣으세요.</p>
+          </div>
+        </div>
+        <div class="input-body">
+          <div id="drop-area" class="drop-area">
+            <span class="drop-icon" aria-hidden="true"></span>
+            <strong>파일을 여기로 끌어다 놓기</strong>
+            <div class="picker-actions">
+              <button type="button" class="button button-outline" id="pick-files">파일 선택</button>
+              <button type="button" class="button button-outline" id="pick-folder">폴더 선택</button>
+            </div>
+            <input id="file-input" type="file" multiple hidden>
+            <input id="folder-input" type="file" webkitdirectory multiple hidden>
+          </div>
+          <div id="file-list" class="file-list" hidden></div>
+          <label class="input-label" for="source-code">코드 붙여넣기</label>
+          <textarea id="source-code" rows="5" spellcheck="false" placeholder="입력 폼이나 서버 처리 코드를 붙여 넣으세요." maxlength="260000"></textarea>
+          <div id="source-status" class="inline-notice" role="status"></div>
+          <button id="scan" type="button" class="button button-primary button-full" disabled>개인정보 흐름 점검</button>
+          <div id="example-tools" class="example-tools" hidden>
+            <span>가상 일기 앱</span>
+            <button id="example-before" class="text-button" type="button">수정 전</button>
+            <button id="example-after" class="text-button" type="button">수정 후</button>
+            <button id="return-own" class="text-button" type="button">내 코드로 돌아가기</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="results" class="panel result-panel" aria-labelledby="result-heading">
+        <div class="panel-head result-head">
+          <div>
+            <h2 id="result-heading">점검 결과</h2>
+            <p id="result-summary" role="status">입력한 코드에서 찾은 단서와 위치를 볼 수 있습니다.</p>
+          </div>
+          <button id="save-report" type="button" class="button button-outline" hidden>리포트 저장</button>
+        </div>
+
+        <div id="empty-results" class="empty-results">
+          <div class="empty-icon" aria-hidden="true"><span></span><span></span><span></span></div>
+          <h3>첫 점검을 기다리고 있어요</h3>
+          <p>코드를 넣고 점검을 실행하면 항목별 흐름과 확인할 코드 위치가 표시됩니다.</p>
+        </div>
+
+        <div id="report" class="report-body" hidden>
+          <div id="stats" class="stats"></div>
+          <div id="comparison" class="comparison" hidden>
+            <div class="section-heading comparison-heading">
+              <div><h3>기준과 비교</h3><p id="baseline-name"></p></div>
+              <button type="button" id="clear-baseline" class="text-button">비교 해제</button>
+            </div>
+            <div id="delta"></div>
+            <div id="delta-detail"></div>
+          </div>
+          <div class="flow-section">
+            <div class="section-heading">
+              <h3>항목별 흐름</h3>
+              <p>같은 항목으로 분류된 코드 단서를 단계별로 모았습니다.</p>
+            </div>
+            <div id="flow-list"></div>
+          </div>
+          <div class="toolbar">
+            <button id="keep-baseline" class="button button-outline" type="button">비교 기준으로 저장</button>
+            <button id="copy-all" class="button button-primary" type="button">수정 프롬프트 복사</button>
+          </div>
+          <div id="action-status" class="inline-notice" role="status"></div>
+          <div id="finding-section" class="finding-section">
+            <h3>확인할 항목</h3>
+            <div id="filters" class="filters" aria-label="확인할 항목 필터"></div>
+            <div id="findings"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section id="mcp" class="panel guide" aria-labelledby="mcp-heading">
+      <h2 id="mcp-heading">로컬 Codex에서 같은 분석기 사용하기</h2>
+      <p>출시전검 작업 폴더의 Codex에 로컬 MCP <code>chulsi-jeongeom</code>을 등록해 뒀습니다.</p>
+      <ol class="mcp-steps">
+        <li>작업 폴더에서 새 Codex 채팅을 열고 <code>scan_privacy</code>로 수정 전 파일 또는 폴더를 점검하세요.</li>
+        <li>같은 세션에서 <code>compare_privacy</code>에 반환된 <code>baseline_id</code>를 전달해 수정 후 결과를 확인하세요.</li>
+      </ol>
+    </section>
+
+    <section id="guide" class="panel guide" aria-labelledby="guide-heading">
+      <h2 id="guide-heading">점검 범위</h2>
+      <div class="guide-grid">
+        <div>
+          <h3>분석 대상</h3>
+          <p>HTML, JavaScript, TypeScript, Vue, Svelte의 입력 코드와 대표적인 저장·외부 요청 패턴을 확인합니다. 일부 SQL·Prisma 스키마와 기타 소스 파일에서도 같은 규칙을 적용합니다.</p>
+        </div>
+        <div>
+          <h3>직접 확인할 항목</h3>
+          <p>운영 환경의 처리 위치, 실제 전송 데이터, 권한 설정과 처리 근거는 별도로 확인해야 합니다. 표의 단서는 항목명과 코드 패턴을 바탕으로 묶었습니다.</p>
+        </div>
+        <div>
+          <h3>파일 처리</h3>
+          <p>코드는 서버로 전송되지 않고 탭 안에서 처리됩니다. 환경설정·잠금 파일과 빌드 폴더는 건너뜁니다. 저장한 리포트에는 원본 코드가 들어가지 않습니다.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer"><span>출시전검</span><span>개인정보 처리 흐름을 확인하는 출시 준비 도구</span></footer>
+  <dialog id="prompt-dialog" aria-labelledby="prompt-title">
+    <h2 id="prompt-title">수정 프롬프트</h2>
+    <p>아래 내용을 선택해 복사한 뒤 개발 도구에 붙여 넣으세요.</p>
+    <textarea id="prompt-text" rows="9" readonly aria-label="복사할 수정 프롬프트"></textarea>
+    <button type="button" id="close-prompt" class="button button-outline">닫기</button>
+  </dialog>
+</body>
+</html>

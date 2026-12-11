@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "chulsi-jeongeom": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "${CLAUDE_PROJECT_DIR:-.}/mcp/server.mjs",
+        "--workspace",
+        "${CLAUDE_PROJECT_DIR:-.}"
+      ]
+    }
+  }
+}

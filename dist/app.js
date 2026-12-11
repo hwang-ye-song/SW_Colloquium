@@ -1,0 +1,431 @@
+(function () {
+  'use strict';
+
+  const privacy = window.ReleasePrivacy;
+  const get = id => document.getElementById(id);
+  const box = {
+    source: get('source-code'), input: get('file-input'), folder: get('folder-input'),
+    drop: get('drop-area'), fileList: get('file-list'), sourceStatus: get('source-status'),
+    scan: get('scan'), exampleTools: get('example-tools'), before: get('example-before'), after: get('example-after'),
+    summary: get('result-summary'), empty: get('empty-results'), report: get('report'),
+    stats: get('stats'), flow: get('flow-list'), findings: get('findings'), filters: get('filters'),
+    compare: get('comparison'), baselineName: get('baseline-name'), delta: get('delta'), deltaDetail: get('delta-detail'),
+    save: get('save-report'), copy: get('copy-all'), action: get('action-status'),
+    keep: get('keep-baseline'),
+    dialog: get('prompt-dialog'), prompt: get('prompt-text'),
+  };
+
+  const examples = {
+    before: [
+      { path: 'src/diary.html', content: '<form><input name="email" type="email"><textarea name="journal"></textarea></form>' },
+      { path: 'src/diary-handler.js', content: [
+        'const { email, journal } = await request.json();',
+        'await db.from("diary").insert({ email, journal });',
+        'await fetch("https://model.example/api/summary", {',
+        '  method: "POST", body: JSON.stringify({ journal })',
+        '});',
+      ].join('\n') },
+    ],
+    after: [
+      { path: 'src/diary.html', content: '<form><input name="email" type="email"><textarea name="journal"></textarea></form>' },
+      { path: 'src/diary-handler.js', content: [
+        'const { email, journal } = await request.json();',
+        'await db.from("diary").insert({ email, journal });',
+        'return { saved: true };',
+      ].join('\n') },
+      { path: 'docs/privacy-policy.md', content: '# 가상 일기 앱의 개인정보 안내 문서 예시\n이메일과 일기를 사용자 계정 및 보관 기능에 사용합니다.' },
+    ],
+  };
+
+  const files = new Map();
+  const encoder = new TextEncoder();
+  const FILTERS = ['collection', 'storage', 'transfer', 'review'];
+  const FLOW = FILTERS.slice(0, 3);
+  const stageLabel = { collection: '수집', storage: '저장', transfer: '외부 전송', review: '문서 확인' };
+  let demo = null;
+  let lastScan = null;
+  const baselines = { sample: null, own: null };
+  let activeFilter = 'all';
+  let loadingFiles = false;
+
+  function make(tag, className, value) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (value !== undefined) el.textContent = value;
+    return el;
+  }
+
+  function button(label, className, action) {
+    const item = make('button', className, label);
+    item.type = 'button';
+    item.addEventListener('click', action);
+    return item;
+  }
+
+  function renderedLocation(item) {
+    if (!item.path) return '';
+    return `${item.path}${item.line ? `:${item.line}` : ''}`;
+  }
+
+  function syncInputs() {
+    const list = demo ? examples[demo] : Array.from(files.values());
+    box.fileList.replaceChildren();
+    box.fileList.hidden = list.length === 0;
+    for (const item of list) {
+      const row = make('div', 'file-row');
+      row.append(make('span', '', item.path));
+      if (!demo) {
+        const remove = button('제외', 'text-button', () => {
+          files.delete(item.path);
+          invalidate();
+          syncInputs();
+        });
+        remove.setAttribute('aria-label', `${item.path} 제외`);
+        row.append(remove);
+      }
+      box.fileList.append(row);
+    }
+    box.exampleTools.hidden = !demo;
+    box.before.setAttribute('aria-pressed', String(demo === 'before'));
+    box.after.setAttribute('aria-pressed', String(demo === 'after'));
+    box.scan.disabled = loadingFiles || (!demo && !files.size && !box.source.value.trim());
+  }
+
+  function invalidate() {
+    if (!lastScan) return;
+    box.summary.textContent = '입력이 바뀌었습니다. 점검 버튼을 눌러 결과를 갱신하세요.';
+    box.keep.disabled = true;
+    box.copy.disabled = true;
+    box.save.disabled = true;
+  }
+
+  async function receiveFiles(selected) {
+    if (loadingFiles) return;
+    loadingFiles = true;
+    demo = null;
+    syncInputs();
+    let loaded = 0;
+    let skipped = 0;
+    let bytes = Array.from(files.values()).reduce((total, file) => total + file.bytes, 0);
+    try {
+      for (const file of selected) {
+        const path = file.webkitRelativePath || file.name;
+        const previous = files.get(path);
+        const nextSize = bytes - (previous?.bytes ?? 0) + file.size;
+        if (!privacy.isSourceFile(path) || file.size > privacy.MAX_FILE_BYTES
+          || nextSize > privacy.MAX_TOTAL_BYTES || (!previous && files.size >= privacy.MAX_FILES)) {
+          skipped++;
+          continue;
+        }
+        try {
+          const content = await file.text();
+          if (content.includes('\0')) {
+            skipped++;
+            continue;
+          }
+          files.set(path, { path, content, bytes: file.size });
+          bytes = nextSize;
+          loaded++;
+        } catch {
+          skipped++;
+        }
+      }
+    } finally {
+      loadingFiles = false;
+      const ignored = skipped ? ` · 형식 또는 크기 제한으로 ${skipped}개 제외` : '';
+      box.sourceStatus.textContent = `소스 파일 ${loaded}개를 준비했습니다${ignored}.`;
+      invalidate();
+      syncInputs();
+    }
+  }
+
+  function inputFiles() {
+    if (demo) return examples[demo];
+    const selected = Array.from(files.values());
+    const pasted = box.source.value;
+    if (!pasted.trim()) return selected;
+    const bytes = encoder.encode(pasted).length;
+    const selectedBytes = selected.reduce((total, file) => total + file.bytes, 0);
+    if (bytes > privacy.MAX_FILE_BYTES || selectedBytes + bytes > privacy.MAX_TOTAL_BYTES) {
+      throw new Error('붙여넣은 코드가 크기 제한을 넘었습니다. 256 KB 이하로 줄이거나 파일 수를 줄여 주세요.');
+    }
+    return [...selected, { path: '붙여넣은 코드', content: pasted }];
+  }
+
+  function showStats(summary) {
+    box.stats.replaceChildren(...FILTERS.map(kind => {
+      const stat = make('div', 'stat');
+      stat.dataset.kind = kind;
+      stat.append(make('small', '', stageLabel[kind]), make('strong', '', String(summary.counts[kind])));
+      return stat;
+    }));
+  }
+
+  function showFlow(summary) {
+    if (!summary.groups.length) {
+      box.flow.replaceChildren(make('p', 'finding-empty', '선택한 코드에서 수집·저장·외부 전송 단서를 찾지 못했습니다.'));
+      return;
+    }
+    box.flow.replaceChildren(...summary.groups.map(group => {
+      const row = make('div', 'flow-row');
+      row.append(make('strong', '', group.label));
+      for (const stage of FLOW) {
+        const count = group.stages[stage].length;
+        const entry = make('span', `flow-cell${count ? ' is-found' : ''}`, count ? `${stageLabel[stage]} ${count}` : `${stageLabel[stage]} —`);
+        entry.dataset.kind = stage;
+        row.append(entry);
+      }
+      return row;
+    }));
+  }
+
+  function findingCard(item) {
+    const card = make('article', 'finding');
+    const title = make('h4');
+    title.append(make('span', 'tag', stageLabel[item.kind]), make('span', '', item.label));
+    card.append(title);
+    const where = [renderedLocation(item), item.destination].filter(Boolean).join(' · ');
+    if (where) card.append(make('p', 'location', where));
+    card.append(make('p', '', item.reason), make('p', 'next-action', item.action));
+    return card;
+  }
+
+  function showFindings() {
+    const summary = lastScan.summary;
+    box.filters.replaceChildren(...['all', ...FILTERS].map(kind => {
+      const label = kind === 'all' ? `전체 ${summary.findings.length}` : `${stageLabel[kind]} ${summary.counts[kind]}`;
+      const tab = button(label, 'filter', () => {
+        activeFilter = kind;
+        showFindings();
+        box.filters.querySelector('[aria-pressed="true"]')?.focus();
+      });
+      tab.setAttribute('aria-pressed', String(kind === activeFilter));
+      return tab;
+    }));
+    const visible = summary.findings.filter(item => activeFilter === 'all' || item.kind === activeFilter);
+    box.findings.replaceChildren(...(visible.length ? visible.map(findingCard) : [
+      make('p', 'finding-empty', '이 범위에서 표시할 단서가 없습니다. 실제 설정과 다른 코드 경로는 별도로 확인하세요.'),
+    ]));
+  }
+
+  function showDelta() {
+    const baseline = baselines[lastScan.kind];
+    box.compare.hidden = !baseline;
+    if (!baseline) return;
+    const delta = privacy.compare(baseline.summary, lastScan.summary);
+    box.baselineName.textContent = `기준: ${baseline.label} (${baseline.summary.fileCount}개 파일)`;
+    const counts = make('div', 'delta-counts');
+    counts.append(
+      make('strong', '', `새 단서 ${delta.added.length}`),
+      make('strong', '', `이번에 안 보인 단서 ${delta.absent.length}`),
+      make('span', '', `변화 없음 ${delta.unchanged.length}`),
+    );
+    box.delta.replaceChildren(counts);
+    const list = make('ul', 'delta-list');
+    for (const [label, items] of [['추가', delta.added], ['이번에 안 보임', delta.absent]]) {
+      for (const item of items.slice(0, 4)) {
+        list.append(make('li', '', `${label} · ${stageLabel[item.kind]} · ${item.label} · ${renderedLocation(item) || item.destination}`));
+      }
+      if (items.length > 4) list.append(make('li', '', `외 ${items.length - 4}개는 저장한 리포트에서 볼 수 있습니다.`));
+    }
+    box.deltaDetail.replaceChildren(...(list.childElementCount ? [list] : []));
+  }
+
+  function renderResult() {
+    const summary = lastScan.summary;
+    box.empty.hidden = true;
+    box.report.hidden = false;
+    box.save.hidden = false;
+    box.save.disabled = false;
+    box.keep.disabled = false;
+    box.copy.disabled = summary.findings.length === 0;
+    box.action.textContent = '';
+    box.summary.textContent = `${lastScan.label} · ${summary.fileCount}개 파일 · 코드 단서 ${summary.findings.length}개`;
+    showStats(summary);
+    showFlow(summary);
+    showDelta();
+    showFindings();
+  }
+
+  function run() {
+    let selected;
+    try {
+      selected = inputFiles();
+    } catch (error) {
+      box.sourceStatus.textContent = error.message;
+      return;
+    }
+    if (!selected.length) return;
+    const label = demo ? `가상 일기 앱 · ${demo === 'before' ? '수정 전' : '수정 후'}` : '내 프로젝트';
+    lastScan = { label, kind: demo ? 'sample' : 'own', summary: privacy.analyze(selected) };
+    activeFilter = 'all';
+    renderResult();
+  }
+
+  function sample(version, includeBaseline = false) {
+    demo = version;
+    if (includeBaseline) baselines.sample = { label: '가상 일기 앱 · 수정 전', summary: privacy.analyze(examples.before) };
+    box.sourceStatus.textContent = '가상 예시만 점검합니다. 입력해 둔 내 코드는 분석에 섞이지 않습니다.';
+    syncInputs();
+    run();
+  }
+
+  function saveReport() {
+    if (!lastScan) return;
+    const baseline = baselines[lastScan.kind];
+    const snapshot = {
+      title: '출시전검 점검 기록',
+      source: lastScan.label,
+      scopes: lastScan.summary.counts,
+      fileCount: lastScan.summary.fileCount,
+      evidence: lastScan.summary.findings.map(({ key, ...item }) => item),
+      comparison: baseline ? privacy.compare(baseline.summary, lastScan.summary) : undefined,
+      limits: '문자열과 코드 패턴을 기준으로 찾은 단서입니다. 적용 범위, 데이터 이동 및 설정은 직접 확인해야 합니다.',
+    };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json;charset=utf-8' }));
+    const anchor = make('a');
+    anchor.href = url;
+    anchor.download = '출시전검_점검리포트.json';
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    box.action.textContent = '점검 리포트를 저장했습니다.';
+  }
+
+  async function copyPrompt(prompt, status) {
+    if (!prompt) return;
+    try {
+      await navigator.clipboard.writeText(prompt);
+      status.textContent = '수정 프롬프트를 복사했습니다.';
+    } catch {
+      box.prompt.value = prompt;
+      box.dialog.showModal();
+      box.prompt.focus();
+      box.prompt.select();
+    }
+  }
+
+  const demoSteps = [...document.querySelectorAll('[data-demo-step]')];
+  const demoTitles = {
+    input: '점검할 파일', findings: '수정 전 개인정보 흐름',
+    fix: '수정 요청', compare: '수정 전후 비교',
+  };
+  const demoReports = new Map();
+
+  function getDemoReport(version) {
+    if (!demoReports.has(version)) demoReports.set(version, privacy.analyze(examples[version]));
+    return demoReports.get(version);
+  }
+
+  const routeVersions = [...document.querySelectorAll('[data-flow-version]')];
+  const routeRows = [...document.querySelectorAll('[data-flow-field]')];
+
+  function showRoute(version) {
+    const report = getDemoReport(version);
+    for (const button of routeVersions) {
+      button.setAttribute('aria-pressed', String(button.dataset.flowVersion === version));
+    }
+    for (const row of routeRows) {
+      const group = report.groups.find(item => item.id === row.dataset.flowField);
+      for (const cell of row.querySelectorAll('[data-flow-kind]')) {
+        const findings = group?.stages[cell.dataset.flowKind].length ?? 0;
+        cell.dataset.present = String(findings > 0);
+        cell.firstElementChild.textContent = findings ? `${findings}개` : '없음';
+      }
+    }
+    get('route-summary').textContent = version === 'before'
+      ? `단서 ${report.findings.length}개 · 일기만 외부 요약 요청에 포함`
+      : `단서 ${report.findings.length}개 · 외부 요약 요청 제거`;
+  }
+
+  function showDemoStep(selected) {
+    const stage = selected.dataset.demoStep;
+    get('demo-stage-title').textContent = demoTitles[stage];
+    get('demo-step-number').textContent = `${demoSteps.indexOf(selected) + 1} / ${demoSteps.length}`;
+    for (const step of demoSteps) {
+      step.setAttribute('aria-pressed', String(step === selected));
+      get(step.getAttribute('aria-controls')).hidden = step !== selected;
+    }
+    if (stage === 'findings') {
+      get('demo-total').textContent = `단서 ${getDemoReport('before').findings.length}개`;
+    }
+    if (stage === 'compare') {
+      const before = getDemoReport('before');
+      const after = getDemoReport('after');
+      const delta = privacy.compare(before, after);
+      get('demo-comparison-total').textContent = `${before.findings.length}개 → ${after.findings.length}개`;
+      get('demo-comparison-counts').textContent = `새 단서 ${delta.added.length}개 · 이번에 안 보인 단서 ${delta.absent.length}개 · 유지 ${delta.unchanged.length}개`;
+      get('demo-comparison-absent').replaceChildren(...delta.absent.map(item => {
+        const row = make('li');
+        row.append(make('strong', '', stageLabel[item.kind]), make('code', '', renderedLocation(item) || item.label));
+        return row;
+      }));
+    }
+  }
+
+  routeVersions.forEach(button => button.addEventListener('click', () => showRoute(button.dataset.flowVersion)));
+  showRoute('before');
+  demoSteps.forEach(step => step.addEventListener('click', () => showDemoStep(step)));
+  get('demo-copy').addEventListener('click', () => {
+    void copyPrompt(privacy.promptFor(getDemoReport('before').findings), get('demo-copy-status'));
+  });
+
+  get('pick-files').addEventListener('click', () => box.input.click());
+  get('pick-folder').addEventListener('click', () => box.folder.click());
+  for (const picker of [box.input, box.folder]) {
+    picker.addEventListener('change', () => {
+      const received = Array.from(picker.files);
+      picker.value = '';
+      if (received.length) void receiveFiles(received);
+    });
+  }
+  box.drop.addEventListener('dragover', event => {
+    event.preventDefault();
+    box.drop.classList.add('is-dragged');
+  });
+  box.drop.addEventListener('dragleave', () => box.drop.classList.remove('is-dragged'));
+  box.drop.addEventListener('drop', event => {
+    event.preventDefault();
+    box.drop.classList.remove('is-dragged');
+    void receiveFiles(Array.from(event.dataTransfer.files));
+  });
+  box.source.addEventListener('input', () => {
+    demo = null;
+    box.sourceStatus.textContent = '';
+    invalidate();
+    syncInputs();
+  });
+  box.scan.addEventListener('click', run);
+  document.querySelectorAll('[data-start-example]').forEach(control => {
+    control.addEventListener('click', () => {
+      sample('before', true);
+      get('workspace').scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
+  });
+  box.before.addEventListener('click', () => sample('before'));
+  box.after.addEventListener('click', () => sample('after'));
+  get('return-own').addEventListener('click', () => {
+    demo = null;
+    invalidate();
+    box.sourceStatus.textContent = '';
+    syncInputs();
+    box.source.focus();
+  });
+  box.keep.addEventListener('click', () => {
+    if (!lastScan) return;
+    baselines[lastScan.kind] = lastScan;
+    showDelta();
+    box.action.textContent = '현재 결과를 비교 기준으로 저장했습니다.';
+  });
+  get('clear-baseline').addEventListener('click', () => {
+    baselines[lastScan.kind] = null;
+    showDelta();
+  });
+  box.save.addEventListener('click', saveReport);
+  box.copy.addEventListener('click', () => {
+    if (lastScan) void copyPrompt(privacy.promptFor(lastScan.summary.findings), box.action);
+  });
+  get('close-prompt').addEventListener('click', () => box.dialog.close());
+  syncInputs();
+})();
