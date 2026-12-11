@@ -41,7 +41,7 @@ Rules:
 6. If the same item is collected in a form and again read from the request, those are two collection findings.
 7. For "transfer", set "destination" to the hostname only (no path, query or credentials). If the host is not visible, use "확인 필요". For other kinds set "destination" to "".
 8. If a transfer call is visible but you cannot tell which personal data it carries, report it once with item "기타" and confidence "low".
-9. Ignore commented-out code, test fixtures that are clearly mock data, and dependencies.
+9. Do not report a line that only reads or passes a whole object (for example "const p = await req.json()") without naming a personal data field; report the lines where the fields are named instead. Ignore commented-out code, test fixtures that are clearly mock data, and dependencies.
 10. "confidence": "high" when the line directly shows the item and the operation; "medium" when the item is inferred from a variable defined elsewhere in the provided files; "low" when the data content is uncertain.
 11. "reason" and "action" are written in Korean, one sentence each, at most 90 characters. "reason" says what the line does with the item. "action" says what the developer should check or change before release from a privacy point of view: purpose notice, consent, data minimization, retention period, encryption or masking, privacy-policy wording, or disclosure of the third party. Do not give input-validation or content-moderation advice.
 12. If there is nothing to report, return an empty findings array.
