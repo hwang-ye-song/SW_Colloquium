@@ -1,0 +1,42 @@
+{
+ "description": "[보정 후 추가] SQL 스키마와 CSV 가져오기. 학번·보호자 연락처를 저장하고 백업 서비스로 전송.",
+ "heldOut": true,
+ "expected": [
+  {
+   "kind": "storage",
+   "item": "식별번호",
+   "path": "schema.sql",
+   "line": 3
+  },
+  {
+   "kind": "storage",
+   "item": "전화번호",
+   "path": "schema.sql",
+   "line": 4
+  },
+  {
+   "kind": "storage",
+   "item": "식별번호",
+   "path": "import.js",
+   "line": 3
+  },
+  {
+   "kind": "storage",
+   "item": "전화번호",
+   "path": "import.js",
+   "line": 3
+  },
+  {
+   "kind": "transfer",
+   "item": "식별번호",
+   "path": "import.js",
+   "line": 5
+  },
+  {
+   "kind": "transfer",
+   "item": "전화번호",
+   "path": "import.js",
+   "line": 5
+  }
+ ]
+}

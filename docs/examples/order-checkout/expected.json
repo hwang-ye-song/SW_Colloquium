@@ -1,0 +1,60 @@
+{
+ "description": "[보정 후 추가] 주문 폼. 수령인·주소·카드번호를 줄인 이름으로 받아 결제 업체로 카드번호만 전송.",
+ "heldOut": true,
+ "expected": [
+  {
+   "kind": "collection",
+   "item": "이름",
+   "path": "checkout.html",
+   "line": 2
+  },
+  {
+   "kind": "collection",
+   "item": "주소",
+   "path": "checkout.html",
+   "line": 3
+  },
+  {
+   "kind": "collection",
+   "item": "결제 정보",
+   "path": "checkout.html",
+   "line": 4
+  },
+  {
+   "kind": "collection",
+   "item": "이름",
+   "path": "api/order.js",
+   "line": 3
+  },
+  {
+   "kind": "collection",
+   "item": "주소",
+   "path": "api/order.js",
+   "line": 3
+  },
+  {
+   "kind": "collection",
+   "item": "결제 정보",
+   "path": "api/order.js",
+   "line": 3
+  },
+  {
+   "kind": "transfer",
+   "item": "결제 정보",
+   "path": "api/order.js",
+   "line": 4
+  },
+  {
+   "kind": "storage",
+   "item": "이름",
+   "path": "api/order.js",
+   "line": 5
+  },
+  {
+   "kind": "storage",
+   "item": "주소",
+   "path": "api/order.js",
+   "line": 5
+  }
+ ]
+}
