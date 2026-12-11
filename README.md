@@ -2,7 +2,7 @@
 
 제1회 소프트웨어융합대학 학술제 프로젝트. 웹앱을 출시하기 전에 소스 코드에서 개인정보의 수집·저장·외부 전송 단서를 찾아 파일과 줄 번호로 보여 줍니다. 이후 수정 프롬프트를 만들고, 수정한 코드를 기준 결과와 비교할 수 있습니다.
 
-- [공개 웹앱](https://chulsi-jeongeom.supertoad1024.chatgpt.site/)
+- [공개 웹앱 (Vercel, 최신 디자인)](https://chulsi-jeongeom.vercel.app/) · [이전 공개판](https://chulsi-jeongeom.supertoad1024.chatgpt.site/)
 - [학술제 결과물 PDF](artifacts/출시전검_학술제_결과물.pdf)
 - [오프라인 웹앱 HTML](artifacts/출시전검_웹앱.html)
 - [개발 기록과 시연 결과](docs/개발기록.md)
