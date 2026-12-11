@@ -42,6 +42,7 @@
   .counts th, .counts td { padding: 2mm 3mm; border-bottom: 1px solid var(--line); text-align: left; }
   .counts thead th { background: var(--raised); color: var(--accent); font-weight: 700; }
   .counts tr.after td { font-weight: 800; }
+  .shot.ai { height: 118mm; object-fit: cover; object-position: top; }
 </style>
 </head>
 <body>
@@ -59,7 +60,7 @@
     <strong>가상 일기 앱에서 코드 단서 8개 → 6개</strong>
     <div class="links"><a href="https://chulsi-jeongeom.vercel.app/">공개 웹앱 열기</a><a href="https://chulsi-jeongeom.vercel.app/#demo">가상 일기 앱 시연 열기</a></div>
   </div>
-  <div class="foot"><span>출시전검 · 한양대학교 ERICA 인공지능학과</span><span>1 / 4</span></div>
+  <div class="foot"><span>출시전검 · 한양대학교 ERICA 인공지능학과</span><span>1 / 5</span></div>
 </section>
 
 <section class="page">
@@ -73,7 +74,7 @@
     <div><h2><span>04</span>재점검</h2><img class="shot" src="shots/step4.jpg" alt="4단계 재점검 화면"><p>수정본에서 줄어든 단서 2개와 유지된 단서 6개를 확인합니다.</p></div>
   </div>
   <div class="callout"><p>웹앱의 ‘가상 일기 앱 시연’을 누르면 점검 화면에서 같은 샘플을 실행할 수 있습니다. 다음 두 쪽에는 그 실행 결과를 담았습니다.</p></div>
-  <div class="foot"><span>출시전검 · 한양대학교 ERICA 인공지능학과</span><span>2 / 4</span></div>
+  <div class="foot"><span>출시전검 · 한양대학교 ERICA 인공지능학과</span><span>2 / 5</span></div>
 </section>
 
 <section class="page">
@@ -86,7 +87,7 @@
     <tr><th>외부 전송 1개</th><td>src/diary-handler.js 3줄의 가상 외부 요약 요청에 일기 내용이 포함됩니다.</td></tr>
     <tr><th>문서 확인 1개</th><td>수정 전 점검 범위에서 개인정보 안내 파일이 확인되지 않았습니다.</td></tr>
   </table>
-  <div class="foot"><span>출시전검 · 한양대학교 ERICA 인공지능학과</span><span>3 / 4</span></div>
+  <div class="foot"><span>출시전검 · 한양대학교 ERICA 인공지능학과</span><span>3 / 5</span></div>
 </section>
 
 <section class="page">
@@ -104,7 +105,28 @@
   <p>외부 전송 단서와 문서 확인 항목이 사라졌고, 수집·저장 단서 6개는 유지됐습니다. 안내 파일의 실제 내용과 운영 환경의 데이터 흐름은 별도 확인이 필요합니다.</p>
   <p>공개 웹앱에서 네 단계 시연과 수정 전후 비교를 실행해 확인했습니다.</p>
   <p><a href="https://chulsi-jeongeom.vercel.app/#demo">공개 웹앱에서 다시 점검하기</a></p>
-  <div class="foot"><span>출시전검 · 한양대학교 ERICA 인공지능학과</span><span>4 / 4</span></div>
+  <div class="foot"><span>출시전검 · 한양대학교 ERICA 인공지능학과</span><span>4 / 5</span></div>
+</section>
+
+<section class="page">
+  <div class="running"><b>제1회 소프트웨어융합대학 학술제</b><span>AI 심층 점검 · 정확도 측정</span></div>
+  <h1>규칙이 놓친 코드, <em>AI가 찾습니다</em></h1>
+  <p class="sub">전화번호를 contact로 받아 hp에 담고, 저장과 문자 전송을 다른 파일에 둔 가입 예시입니다. 규칙 점검은 0개, AI 심층 점검은 정답 10개를 찾았습니다.</p>
+  <figure><img class="shot ai" src="shots/ai.jpg" alt="AI 심층 점검 결과 화면"><figcaption>공개 웹앱 실행 화면 · 가입 예시의 AI 심층 점검 결과 (앞부분)</figcaption></figure>
+  <table class="counts">
+    <thead><tr><th>정답 62개 · 예제 10개</th><th>정밀도</th><th>재현율</th></tr></thead>
+    <tbody>
+      <tr><td>규칙 점검 (브라우저 안, 코드 전송 없음)</td><td>80%</td><td>32%</td></tr>
+      <tr class="after"><td>AI 심층 점검 (3회 반복 평균, 범위)</td><td>94% (92~97%)</td><td>99% (98~100%)</td></tr>
+    </tbody>
+  </table>
+  <table class="notes">
+    <tr><th>정해진 양식</th><td>AI는 단계·항목·파일·줄·인용 코드·확신도·이유·조치만 답할 수 있습니다.</td></tr>
+    <tr><th>근거 검증</th><td>AI가 인용한 코드가 실제 파일에 없으면 서버가 그 단서를 버립니다.</td></tr>
+    <tr><th>동의 후 전송</th><td>기본 점검은 코드를 보내지 않습니다. AI 점검은 누르고 동의할 때만 보내며 저장하지 않습니다.</td></tr>
+    <tr><th>측정의 범위</th><td>정답을 먼저 고정한 짧은 가상 예제입니다. 8개는 프롬프트 보정에 쓰였고, 실제 프로젝트에서는 결과가 다를 수 있습니다.</td></tr>
+  </table>
+  <div class="foot"><span>출시전검 · 한양대학교 ERICA 인공지능학과</span><span>5 / 5</span></div>
 </section>
 
 </body>

@@ -15,7 +15,6 @@ function walk(dir, base = dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) return walk(full, base);
-    if (base === dir && ['README.md', 'expected.json'].includes(entry.name)) return [];
     return [{ path: path.relative(base, full).split(path.sep).join('/'), content: fs.readFileSync(full, 'utf8').replace(/\n$/, '') }];
   });
 }
@@ -34,8 +33,8 @@ function total(scores, expectedCount) {
 }
 
 (async () => {
-  const names = fs.readdirSync(ROOT).filter(name => fs.existsSync(path.join(ROOT, name, 'expected.json'))).sort();
-  const examples = names.map(name => ({ name, files: walk(path.join(ROOT, name)), ...JSON.parse(fs.readFileSync(path.join(ROOT, name, 'expected.json'), 'utf8')) }));
+  const names = fs.readdirSync(path.join(ROOT, 'answers')).filter(name => name.endsWith('.json')).map(name => name.slice(0, -5)).sort();
+  const examples = names.map(name => ({ name, files: walk(path.join(ROOT, name)), ...JSON.parse(fs.readFileSync(path.join(ROOT, 'answers', `${name}.json`), 'utf8')) }));
   const expectedCount = examples.reduce((n, e) => n + e.expected.length, 0);
   const out = { measuredAt: new Date().toISOString().slice(0, 10), endpoint: ENDPOINT, runs: RUNS, examples: {}, rule: null, ai: [] };
 
