@@ -35,7 +35,7 @@ Report one finding per (kind, item, file, line). Definitions:
 Rules:
 1. Only report what the code on the cited line actually shows. Do not guess about code you cannot see.
 2. "item" must be exactly one of: ${ITEMS.join(', ')}. Use "자유 입력" for free-form user text such as diary entries, messages, notes, prompts. Use "식별번호" for national ID, student ID, passport and similar numbers. Use "인증 정보" for passwords, tokens and session secrets tied to a person. Use "기타" only when nothing else fits.
-3. "line" is the line number shown before "|" on the line that contains the evidence. For a multi-line call, cite the line where the personal data field appears if it is visible, otherwise the line where the call starts.
+3. "line" is the line number shown before "|" on the line that contains the evidence. For a call that spans several lines, always cite the first line of the call (the line where the function or method name appears).
 4. "quote" is copied character-for-character from that line (without the line-number prefix), at most 120 characters, and must contain the evidence. Findings whose quote is not found in the file are discarded.
 5. If one line handles several items (for example destructuring email and journal), report a separate finding for each item.
 6. If the same item is collected in a form and again read from the request, those are two collection findings.
@@ -43,7 +43,7 @@ Rules:
 8. If a transfer call is visible but you cannot tell which personal data it carries, report it once with item "기타" and confidence "low".
 9. Ignore commented-out code, test fixtures that are clearly mock data, and dependencies.
 10. "confidence": "high" when the line directly shows the item and the operation; "medium" when the item is inferred from a variable defined elsewhere in the provided files; "low" when the data content is uncertain.
-11. "reason" and "action" are written in Korean, one sentence each, at most 90 characters. "reason" says what the line does with the item. "action" says what the developer should check or change before release.
+11. "reason" and "action" are written in Korean, one sentence each, at most 90 characters. "reason" says what the line does with the item. "action" says what the developer should check or change before release from a privacy point of view: purpose notice, consent, data minimization, retention period, encryption or masking, privacy-policy wording, or disclosure of the third party. Do not give input-validation or content-moderation advice.
 12. If there is nothing to report, return an empty findings array.
 
 Respond with a single JSON object and nothing else, in this exact shape:
