@@ -12,6 +12,7 @@
     compare: get('comparison'), baselineName: get('baseline-name'), delta: get('delta'), deltaDetail: get('delta-detail'),
     save: get('save-report'), copy: get('copy-all'), action: get('action-status'),
     keep: get('keep-baseline'), record: get('save-record'),
+    ai: get('ai-check'), aiSection: get('ai-section'), aiSummary: get('ai-summary'), aiStats: get('ai-stats'), aiFindings: get('ai-findings'),
     dialog: get('prompt-dialog'), prompt: get('prompt-text'),
   };
 
@@ -98,6 +99,8 @@
     box.copy.disabled = true;
     box.save.disabled = true;
     box.record.disabled = true;
+    box.ai.disabled = true;
+    box.aiSection.hidden = true;
   }
 
   async function receiveFiles(selected) {
@@ -240,6 +243,8 @@
     box.save.disabled = false;
     box.keep.disabled = false;
     box.record.disabled = false;
+    box.ai.disabled = false;
+    box.aiSection.hidden = true;
     box.copy.disabled = summary.findings.length === 0;
     box.action.textContent = '';
     box.summary.textContent = `${lastScan.label} · ${summary.fileCount}개 파일 · 코드 단서 ${summary.findings.length}개`;
@@ -328,6 +333,67 @@
       box.action.textContent = '점검 기록을 저장하지 못했습니다. 잠시 후 다시 시도하세요.';
     } finally {
       box.record.disabled = false;
+    }
+  }
+
+  // AI 심층 점검: 누르고 동의했을 때만 선택한 코드를 /api/ai-check로 보냅니다.
+  const AI_MAX_FILES = 20;
+  const AI_MAX_CHARS = 60000;
+  const confidenceLabel = { high: '확신 높음', medium: '확신 보통', low: '확신 낮음' };
+
+  function aiCard(item, ruleKeys) {
+    const card = make('article', 'finding');
+    const title = make('h4');
+    title.append(make('span', 'tag', stageLabel[item.kind]), make('span', '', item.item));
+    title.append(make('span', `tag tag-${item.confidence}`, confidenceLabel[item.confidence]));
+    if (!ruleKeys.has(`${item.kind}|${item.path}|${item.line}`)) title.append(make('span', 'tag tag-new', 'AI만 찾음'));
+    card.append(title);
+    card.append(make('p', 'location', [`${item.path}:${item.line}`, item.destination].filter(Boolean).join(' · ')));
+    card.append(make('code', 'quote', item.quote));
+    card.append(make('p', '', item.reason), make('p', 'next-action', item.action));
+    return card;
+  }
+
+  async function aiCheck() {
+    if (!lastScan) return;
+    let selected;
+    try { selected = inputFiles(); } catch (error) { box.action.textContent = error.message; return; }
+    const chars = selected.reduce((total, file) => total + file.content.length, 0);
+    if (selected.length > AI_MAX_FILES || chars > AI_MAX_CHARS) {
+      box.action.textContent = `AI 심층 점검은 파일 ${AI_MAX_FILES}개, 코드 ${AI_MAX_CHARS.toLocaleString('ko-KR')}자까지 보낼 수 있습니다. (현재 ${selected.length}개 · ${chars.toLocaleString('ko-KR')}자)`;
+      return;
+    }
+    if (!window.confirm(`선택한 코드 ${selected.length}개 파일(${chars.toLocaleString('ko-KR')}자)을 AI 분석 서버로 보냅니다.\n코드는 분석에만 쓰고 저장하지 않습니다. 비밀번호·API 키가 들어 있다면 지우고 보내세요.\n\n계속할까요?`)) return;
+    const scan = lastScan;
+    box.ai.disabled = true;
+    box.action.textContent = 'AI가 코드를 읽고 있습니다. 30초 정도 걸릴 수 있습니다.';
+    try {
+      const response = await fetch('/api/ai-check', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ files: selected.map(({ path, content }) => ({ path, content })) }),
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data || !Array.isArray(data.findings)) throw new Error((data && data.error) || 'AI 심층 점검에 실패했습니다. 잠시 후 다시 시도하세요.');
+      if (scan !== lastScan) return;
+      const ruleKeys = new Set(scan.summary.findings.map(item => `${item.kind}|${item.path}|${item.line}`));
+      const onlyAi = data.findings.filter(item => !ruleKeys.has(`${item.kind}|${item.path}|${item.line}`)).length;
+      box.aiSummary.textContent = `AI 단서 ${data.findings.length}개 · 규칙 점검에 없던 단서 ${onlyAi}개${data.dropped ? ` · 근거를 확인하지 못해 제외 ${data.dropped}개` : ''}`;
+      box.aiStats.replaceChildren(...FLOW.map(kind => {
+        const stat = make('div', 'stat');
+        stat.dataset.kind = kind;
+        stat.append(make('small', '', stageLabel[kind]), make('strong', '', String(data.counts[kind] || 0)));
+        return stat;
+      }));
+      box.aiFindings.replaceChildren(...(data.findings.length
+        ? data.findings.map(item => aiCard(item, ruleKeys))
+        : [make('p', 'finding-empty', 'AI가 수집·저장·외부 전송 단서를 찾지 못했습니다.')]));
+      box.aiSection.hidden = false;
+      box.action.textContent = 'AI 심층 점검을 마쳤습니다. 아래 결과를 확인하세요.';
+    } catch (error) {
+      if (scan === lastScan) box.action.textContent = error.message;
+    } finally {
+      if (scan === lastScan) box.ai.disabled = false;
     }
   }
 
@@ -462,6 +528,7 @@
   });
   box.save.addEventListener('click', saveReport);
   box.record.addEventListener('click', () => { void saveRecord(); });
+  box.ai.addEventListener('click', () => { void aiCheck(); });
   box.copy.addEventListener('click', () => {
     if (lastScan) void copyPrompt(privacy.promptFor(lastScan.summary.findings), box.action);
   });

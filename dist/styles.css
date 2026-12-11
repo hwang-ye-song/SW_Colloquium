@@ -286,3 +286,11 @@ dialog .button { margin-top: 11px; }
   .flow-cell { padding-inline: 2px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* AI 심층 점검 */
+.ai-section { padding-top: 18px; border-top: 1px solid var(--ink); }
+.ai-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.finding .tag-new { color: var(--ink); background: var(--amber-dark); }
+.finding .tag-high { color: var(--ink); background: var(--teal-dark); }
+.finding .tag-medium, .finding .tag-low { color: var(--muted); background: var(--raised); }
+.finding .quote { display: block; margin-top: 6px; padding: 6px 8px; border: 1px solid var(--line); background: var(--raised); font-size: .82rem; overflow-wrap: anywhere; white-space: pre-wrap; }

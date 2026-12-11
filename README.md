@@ -26,7 +26,7 @@ Node.js 20 이상에서 저장소 루트부터 실행합니다.
 
 ```sh
 npm ci --prefix mcp
-node --test privacy.test.cjs
+node --test privacy.test.cjs ai-check.test.cjs
 npm test --prefix mcp
 ```
 
@@ -43,6 +43,8 @@ npm test --prefix mcp
 | `dist/` | 공개 웹앱 소스와 브라우저용 점검 규칙 |
 | `mcp/` | 로컬 MCP 서버, 가상 일기 앱의 수정 전후 코드, 통합 테스트 |
 | `privacy.test.cjs` | 개인정보 흐름 분석과 비교 테스트 |
+| `dist/api/ai-check.js` | AI 심층 점검 서버 함수 (버튼을 눌러 동의했을 때만 코드를 받아 분석, 저장 안 함) |
+| `ai-check.test.cjs` | AI 응답 양식·근거 검증 테스트 |
 | `artifacts/` | 학술제 PDF와 설치 없이 열 수 있는 웹앱 HTML |
 | `docs/` | 개발 기록과 최신 웹앱 화면, PDF 생성 스크립트 |
 | `supabase/` | 점검 기록 테이블과 접근 정책 SQL |
