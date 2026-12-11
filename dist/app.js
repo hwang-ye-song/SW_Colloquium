@@ -11,7 +11,7 @@
     stats: get('stats'), flow: get('flow-list'), findings: get('findings'), filters: get('filters'),
     compare: get('comparison'), baselineName: get('baseline-name'), delta: get('delta'), deltaDetail: get('delta-detail'),
     save: get('save-report'), copy: get('copy-all'), action: get('action-status'),
-    keep: get('keep-baseline'),
+    keep: get('keep-baseline'), record: get('save-record'),
     dialog: get('prompt-dialog'), prompt: get('prompt-text'),
   };
 
@@ -97,6 +97,7 @@
     box.keep.disabled = true;
     box.copy.disabled = true;
     box.save.disabled = true;
+    box.record.disabled = true;
   }
 
   async function receiveFiles(selected) {
@@ -238,6 +239,7 @@
     box.save.hidden = false;
     box.save.disabled = false;
     box.keep.disabled = false;
+    box.record.disabled = false;
     box.copy.disabled = summary.findings.length === 0;
     box.action.textContent = '';
     box.summary.textContent = `${lastScan.label} · ${summary.fileCount}개 파일 · 코드 단서 ${summary.findings.length}개`;
@@ -291,6 +293,42 @@
     anchor.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     box.action.textContent = '점검 리포트를 저장했습니다.';
+  }
+
+  // 점검 기록 저장: 코드 분석은 브라우저에서만 하고, 날짜와 항목별 단서 수만 보냅니다.
+  const RECORD_ENDPOINT = 'https://tsdpfnutbqhfhvgeovte.supabase.co/rest/v1/check_records';
+  const RECORD_KEY = 'sb_publishable_8wzrtT95fxYEVuKHiTr1IQ_xe95G0VO';
+
+  function localDate() {
+    const now = new Date();
+    return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(part => String(part).padStart(2, '0')).join('-');
+  }
+
+  async function saveRecord() {
+    if (!lastScan) return;
+    const { counts } = lastScan.summary;
+    const record = {
+      checked_on: localDate(),
+      collection_count: counts.collection,
+      storage_count: counts.storage,
+      transfer_count: counts.transfer,
+      review_count: counts.review,
+    };
+    box.record.disabled = true;
+    box.action.textContent = '점검 기록을 저장하는 중입니다.';
+    try {
+      const response = await fetch(RECORD_ENDPOINT, {
+        method: 'POST',
+        headers: { apikey: RECORD_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify(record),
+      });
+      if (!response.ok) throw new Error(String(response.status));
+      box.action.textContent = `점검 기록을 저장했습니다. (${record.checked_on} · 단서 ${lastScan.summary.findings.length}개)`;
+    } catch {
+      box.action.textContent = '점검 기록을 저장하지 못했습니다. 잠시 후 다시 시도하세요.';
+    } finally {
+      box.record.disabled = false;
+    }
   }
 
   async function copyPrompt(prompt, status) {
@@ -423,6 +461,7 @@
     showDelta();
   });
   box.save.addEventListener('click', saveReport);
+  box.record.addEventListener('click', () => { void saveRecord(); });
   box.copy.addEventListener('click', () => {
     if (lastScan) void copyPrompt(privacy.promptFor(lastScan.summary.findings), box.action);
   });
