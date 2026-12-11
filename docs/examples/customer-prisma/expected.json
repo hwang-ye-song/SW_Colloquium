@@ -1,0 +1,41 @@
+{
+ "description": "Prisma 스키마와 TypeScript 라우트. 비밀번호와 배송지를 줄인 이름(pw, addr)으로 다룸.",
+ "expected": [
+  {
+   "kind": "storage",
+   "item": "인증 정보",
+   "path": "prisma/schema.prisma",
+   "line": 3
+  },
+  {
+   "kind": "storage",
+   "item": "주소",
+   "path": "prisma/schema.prisma",
+   "line": 4
+  },
+  {
+   "kind": "collection",
+   "item": "인증 정보",
+   "path": "app/api/customer/route.ts",
+   "line": 4
+  },
+  {
+   "kind": "collection",
+   "item": "주소",
+   "path": "app/api/customer/route.ts",
+   "line": 4
+  },
+  {
+   "kind": "storage",
+   "item": "인증 정보",
+   "path": "app/api/customer/route.ts",
+   "line": 4
+  },
+  {
+   "kind": "storage",
+   "item": "주소",
+   "path": "app/api/customer/route.ts",
+   "line": 4
+  }
+ ]
+}

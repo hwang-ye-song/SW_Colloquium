@@ -1,0 +1,5 @@
+model Customer {
+  id        Int    @id @default(autoincrement())
+  loginPw   String
+  shipTo    String
+}

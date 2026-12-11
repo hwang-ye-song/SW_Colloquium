@@ -1,0 +1,65 @@
+{
+ "description": "변수명을 바꾸고(contact→hp) 저장·전송을 다른 파일에 둔 가입 코드. 주석 처리된 전송과 내부 주소 호출이 함정.",
+ "expected": [
+  {
+   "kind": "collection",
+   "item": "전화번호",
+   "path": "signup.html",
+   "line": 2
+  },
+  {
+   "kind": "collection",
+   "item": "이름",
+   "path": "signup.html",
+   "line": 3
+  },
+  {
+   "kind": "collection",
+   "item": "자유 입력",
+   "path": "signup.html",
+   "line": 4
+  },
+  {
+   "kind": "collection",
+   "item": "전화번호",
+   "path": "api/signup.js",
+   "line": 5
+  },
+  {
+   "kind": "collection",
+   "item": "이름",
+   "path": "api/signup.js",
+   "line": 5
+  },
+  {
+   "kind": "collection",
+   "item": "자유 입력",
+   "path": "api/signup.js",
+   "line": 5
+  },
+  {
+   "kind": "storage",
+   "item": "전화번호",
+   "path": "repo.js",
+   "line": 2
+  },
+  {
+   "kind": "storage",
+   "item": "이름",
+   "path": "repo.js",
+   "line": 2
+  },
+  {
+   "kind": "storage",
+   "item": "자유 입력",
+   "path": "repo.js",
+   "line": 2
+  },
+  {
+   "kind": "transfer",
+   "item": "전화번호",
+   "path": "notify.js",
+   "line": 3
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "description": "Python(Flask) 예약 코드. SQL 저장과 메일 발송 업체 호출.",
+ "expected": [
+  {
+   "kind": "collection",
+   "item": "이름",
+   "path": "app.py",
+   "line": 7
+  },
+  {
+   "kind": "collection",
+   "item": "생년월일",
+   "path": "app.py",
+   "line": 8
+  },
+  {
+   "kind": "storage",
+   "item": "이름",
+   "path": "app.py",
+   "line": 9
+  },
+  {
+   "kind": "storage",
+   "item": "생년월일",
+   "path": "app.py",
+   "line": 9
+  },
+  {
+   "kind": "collection",
+   "item": "이메일",
+   "path": "app.py",
+   "line": 10
+  },
+  {
+   "kind": "transfer",
+   "item": "이메일",
+   "path": "app.py",
+   "line": 10
+  }
+ ]
+}

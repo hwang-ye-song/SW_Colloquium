@@ -1,0 +1,59 @@
+{
+ "description": "이름이 드러난 문의 폼. 개인정보가 없는 알림 웹훅 호출이 함정.",
+ "expected": [
+  {
+   "kind": "collection",
+   "item": "이름",
+   "path": "contact.html",
+   "line": 2
+  },
+  {
+   "kind": "collection",
+   "item": "이메일",
+   "path": "contact.html",
+   "line": 3
+  },
+  {
+   "kind": "collection",
+   "item": "자유 입력",
+   "path": "contact.html",
+   "line": 4
+  },
+  {
+   "kind": "collection",
+   "item": "이름",
+   "path": "api/contact.js",
+   "line": 2
+  },
+  {
+   "kind": "collection",
+   "item": "이메일",
+   "path": "api/contact.js",
+   "line": 2
+  },
+  {
+   "kind": "collection",
+   "item": "자유 입력",
+   "path": "api/contact.js",
+   "line": 2
+  },
+  {
+   "kind": "storage",
+   "item": "이름",
+   "path": "api/contact.js",
+   "line": 3
+  },
+  {
+   "kind": "storage",
+   "item": "이메일",
+   "path": "api/contact.js",
+   "line": 3
+  },
+  {
+   "kind": "storage",
+   "item": "자유 입력",
+   "path": "api/contact.js",
+   "line": 3
+  }
+ ]
+}

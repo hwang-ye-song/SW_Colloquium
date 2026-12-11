@@ -1,0 +1,29 @@
+{
+ "description": "브라우저 쪽 코드. 폼 값을 브라우저 저장소에 넣고 통계 서버로 보냄.",
+ "expected": [
+  {
+   "kind": "collection",
+   "item": "전화번호",
+   "path": "profile.html",
+   "line": 1
+  },
+  {
+   "kind": "collection",
+   "item": "전화번호",
+   "path": "profile.js",
+   "line": 3
+  },
+  {
+   "kind": "storage",
+   "item": "전화번호",
+   "path": "profile.js",
+   "line": 4
+  },
+  {
+   "kind": "transfer",
+   "item": "전화번호",
+   "path": "profile.js",
+   "line": 5
+  }
+ ]
+}

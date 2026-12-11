@@ -1,0 +1,47 @@
+{
+ "description": "가상 일기 앱 (시연과 같은 코드). 이름이 드러난 기본 사례.",
+ "expected": [
+  {
+   "kind": "collection",
+   "item": "이메일",
+   "path": "src/diary.html",
+   "line": 1
+  },
+  {
+   "kind": "collection",
+   "item": "자유 입력",
+   "path": "src/diary.html",
+   "line": 1
+  },
+  {
+   "kind": "collection",
+   "item": "이메일",
+   "path": "src/diary-handler.js",
+   "line": 1
+  },
+  {
+   "kind": "collection",
+   "item": "자유 입력",
+   "path": "src/diary-handler.js",
+   "line": 1
+  },
+  {
+   "kind": "storage",
+   "item": "이메일",
+   "path": "src/diary-handler.js",
+   "line": 2
+  },
+  {
+   "kind": "storage",
+   "item": "자유 입력",
+   "path": "src/diary-handler.js",
+   "line": 2
+  },
+  {
+   "kind": "transfer",
+   "item": "자유 입력",
+   "path": "src/diary-handler.js",
+   "line": 3
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "description": "AI SDK로 질문을 외부 모델에 보내고, 이메일을 키로 마지막 질문을 저장.",
+ "expected": [
+  {
+   "kind": "collection",
+   "item": "자유 입력",
+   "path": "api/chat.js",
+   "line": 4
+  },
+  {
+   "kind": "collection",
+   "item": "이메일",
+   "path": "api/chat.js",
+   "line": 4
+  },
+  {
+   "kind": "transfer",
+   "item": "자유 입력",
+   "path": "api/chat.js",
+   "line": 6
+  },
+  {
+   "kind": "storage",
+   "item": "자유 입력",
+   "path": "api/chat.js",
+   "line": 10
+  },
+  {
+   "kind": "storage",
+   "item": "이메일",
+   "path": "api/chat.js",
+   "line": 10
+  }
+ ]
+}
