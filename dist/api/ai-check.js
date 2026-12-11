@@ -1,11 +1,18 @@
 'use strict';
 
 // AI 심층 점검: 사용자가 버튼을 눌렀을 때만 호출됩니다.
-// 받은 코드는 AI Gateway로 전달해 분석하고, 저장하거나 로그에 남기지 않습니다.
+// 받은 코드는 AI API(OpenAI 또는 Vercel AI Gateway)로 전달해 분석하고, 저장하거나 로그에 남기지 않습니다.
 // 모델 출력은 그대로 믿지 않고 아래 validate()에서 형식과 근거(인용한 코드가 실제로 있는지)를 검증합니다.
 
-const GATEWAY_URL = 'https://ai-gateway.vercel.sh/v1/chat/completions';
-const MODEL = process.env.AI_CHECK_MODEL || 'anthropic/claude-haiku-5.5';
+// 키가 sk-로 시작하면 OpenAI에 직접, 아니면 Vercel AI Gateway로 보냅니다.
+const PROVIDERS = {
+  openai: { url: 'https://api.openai.com/v1/chat/completions', model: 'gpt-5-mini' },
+  gateway: { url: 'https://ai-gateway.vercel.sh/v1/chat/completions', model: 'openai/gpt-5-mini' },
+};
+function providerFor(token) {
+  const base = PROVIDERS[String(token).startsWith('sk-') ? 'openai' : 'gateway'];
+  return { url: base.url, model: process.env.AI_CHECK_MODEL || base.model };
+}
 const MAX_FILES = 20;
 const MAX_TOTAL_CHARS = 60000;
 const MAX_FINDINGS = 60;
@@ -163,30 +170,33 @@ function limited(ip, now = Date.now()) {
 }
 
 async function analyze(files, token, fetchImpl = fetch) {
+  const provider = providerFor(token);
   const body = {
-    model: MODEL,
-    max_tokens: 6000,
+    model: provider.model,
+    max_completion_tokens: 8000,
+    reasoning_effort: 'low',
     messages: [
       { role: 'system', content: SYSTEM_PROMPT },
       { role: 'user', content: buildUserMessage(files) },
     ],
     response_format: { type: 'json_schema', json_schema: { name: 'privacy_findings', strict: true, schema: RESPONSE_SCHEMA } },
   };
-  const response = await fetchImpl(GATEWAY_URL, {
+  const response = await fetchImpl(provider.url, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(60000),
   });
   if (!response.ok) {
-    console.error('ai-check gateway status', response.status);
+    const detail = await response.json().catch(() => null);
+    console.error('ai-check upstream', response.status, detail && detail.error && (detail.error.code || detail.error.type));
     if ([401, 402, 403].includes(response.status)) throw problem(503, 'AI 점검이 아직 설정되지 않았습니다. (AI 사용 권한·크레딧 확인 필요)');
     throw problem(response.status === 429 ? 503 : 502, 'AI 분석 서버가 응답하지 않았습니다. 잠시 후 다시 시도하세요.');
   }
   const data = await response.json();
   const parsed = parseModelJson(data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content);
   if (!parsed) throw problem(502, 'AI 응답을 정해진 양식으로 읽지 못했습니다. 다시 시도하세요.');
-  return validate(parsed, files);
+  return { ...validate(parsed, files), model: provider.model };
 }
 
 async function handler(req, res) {
@@ -199,10 +209,10 @@ async function handler(req, res) {
     if (limited(ip)) throw problem(429, '요청이 많습니다. 잠시 후 다시 시도하세요.');
     const payload = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
     const files = normalizeFiles(payload && payload.files);
-    const token = process.env.AI_GATEWAY_API_KEY || req.headers['x-vercel-oidc-token'] || process.env.VERCEL_OIDC_TOKEN;
+    const token = process.env.OPENAI_API_KEY || process.env.AI_GATEWAY_API_KEY || req.headers['x-vercel-oidc-token'] || process.env.VERCEL_OIDC_TOKEN;
     if (!token) throw problem(503, 'AI 점검이 아직 설정되지 않았습니다.');
     const result = await analyze(files, token);
-    return res.status(200).json({ ...result, model: MODEL });
+    return res.status(200).json(result);
   } catch (error) {
     const status = error.status || (error instanceof SyntaxError ? 400 : 500);
     if (!error.status) console.error('ai-check error', error.name);

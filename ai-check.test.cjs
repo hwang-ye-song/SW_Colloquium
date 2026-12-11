@@ -66,13 +66,17 @@ test('게이트웨이 응답을 검증된 결과로 바꾼다', async () => {
   const result = await ai.analyze(files(), 'token', fetchImpl);
   assert.equal(result.findings.length, 1);
   assert.equal(sent.auth, 'Bearer token');
+  assert.equal(sent.url, 'https://ai-gateway.vercel.sh/v1/chat/completions');
+  await ai.analyze(files(), 'sk-test', fetchImpl);
+  assert.equal(sent.url, 'https://api.openai.com/v1/chat/completions');
+  assert.equal(sent.body.model, 'gpt-5-mini');
   assert.equal(sent.body.messages[0].role, 'system');
   assert.equal(sent.body.response_format.type, 'json_schema');
 });
 
 test('게이트웨이 오류는 사용자용 메시지로 바꾼다', async () => {
-  await assert.rejects(ai.analyze(files(), 'token', async () => ({ ok: false, status: 403 })), { status: 503 });
-  await assert.rejects(ai.analyze(files(), 'token', async () => ({ ok: false, status: 500 })), { status: 502 });
+  await assert.rejects(ai.analyze(files(), 'token', async () => ({ ok: false, status: 403, json: async () => ({}) })), { status: 503 });
+  await assert.rejects(ai.analyze(files(), 'token', async () => ({ ok: false, status: 500, json: async () => ({}) })), { status: 502 });
 });
 
 test('분당 요청 수를 제한한다', () => {
