@@ -42,7 +42,7 @@
   .counts th, .counts td { padding: 2mm 3mm; border-bottom: 1px solid var(--line); text-align: left; }
   .counts thead th { background: var(--raised); color: var(--accent); font-weight: 700; }
   .counts tr.after td { font-weight: 800; }
-  .shot.ai { height: 118mm; object-fit: cover; object-position: top; }
+  .shot.ai { height: 88mm; object-fit: cover; object-position: top; }
 </style>
 </head>
 <body>
@@ -120,11 +120,18 @@
       <tr class="after"><td>AI 심층 점검 (3회 반복 평균, 범위)</td><td>94% (92~97%)</td><td>99% (98~100%)</td></tr>
     </tbody>
   </table>
+  <table class="counts">
+    <thead><tr><th>실제 공개 프로젝트 2개 · 꼭 찾을 사실 17개</th><th>정답표 해당</th><th>찾은 비율</th></tr></thead>
+    <tbody>
+      <tr><td>규칙 점검</td><td>83%</td><td>12% (2/17)</td></tr>
+      <tr class="after"><td>AI 심층 점검 (3회 합계)</td><td>87%</td><td>98% (50/51)</td></tr>
+    </tbody>
+  </table>
   <table class="notes">
     <tr><th>정해진 양식</th><td>AI는 단계·항목·파일·줄·인용 코드·확신도·이유·조치만 답할 수 있습니다.</td></tr>
     <tr><th>근거 검증</th><td>AI가 인용한 코드가 실제 파일에 없으면 서버가 그 단서를 버립니다.</td></tr>
     <tr><th>동의 후 전송</th><td>기본 점검은 코드를 보내지 않습니다. AI 점검은 누르고 동의할 때만 보내며 저장하지 않습니다.</td></tr>
-    <tr><th>측정의 범위</th><td>정답을 먼저 고정한 짧은 가상 예제입니다. 8개는 프롬프트 보정에 쓰였고, 실제 프로젝트에서는 결과가 다를 수 있습니다.</td></tr>
+    <tr><th>측정의 범위</th><td>가상 예제 8개는 프롬프트 보정에 쓰였습니다. 실제 프로젝트(Express API, Flask 블로그)는 보정에 쓰지 않았고, 내부 사용자 번호를 식별번호로 세는 등 과하게 세는 경향이 있었습니다.</td></tr>
   </table>
   <div class="foot"><span>출시전검 · 한양대학교 ERICA 인공지능학과</span><span>5 / 5</span></div>
 </section>

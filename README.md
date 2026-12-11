@@ -35,7 +35,18 @@
 | AI 심층 점검 (3회 반복 평균, 범위) | 94% (92~97%) | 99% (98~100%) |
 
 - 규칙 점검은 이름이 드러난 코드에서는 정답을 모두 찾고, 이름을 바꾼 코드에서는 거의 찾지 못합니다.
-- 예제 8개는 프롬프트를 고치는 데 쓰였고, 고친 뒤 새로 만든 예제는 2개입니다. 실제 프로젝트에서의 정확도는 아직 재지 않았습니다.
+- 예제 8개는 프롬프트를 고치는 데 쓰였고, 고친 뒤 새로 만든 예제는 2개입니다.
+
+### 실제 공개 프로젝트 측정
+
+프롬프트 보정에 쓰지 않은 실제 공개 프로젝트 2개(Express API, Flask 블로그 · 파일 23개)에서, 미리 정한 "꼭 찾아야 할 사실" 17개를 기준으로 쟀습니다.
+
+| | 꼭 찾아야 할 사실 중 찾은 비율 | 찾은 단서 중 정답표에 해당 | 걸린 시간 |
+| --- | ---: | ---: | ---: |
+| 규칙 점검 | 12% (2/17) | 83% | 즉시 |
+| AI 심층 점검 (3회 합계) | 98% (50/51) | 87% | 61~88초 |
+
+실제 코드에서는 AI가 내부 사용자 번호를 개인 식별번호로 세는 등 **과하게 세는 쪽**이 약점입니다. 자세히: [docs/examples/real/RESULTS.md](docs/examples/real/RESULTS.md)
 - 회차별 결과와 틀린 사례: [docs/examples/RESULTS.md](docs/examples/RESULTS.md) · 예제와 정답: [docs/examples/](docs/examples/)
 
 ## 구조
@@ -53,7 +64,7 @@
 ```
 
 - **점검 기록 저장**: 점검 날짜와 수집·저장·외부 전송·문서 확인 개수만 저장합니다. 코드, 파일명, 줄 번호는 보내지 않습니다. 브라우저의 공개 키로는 추가만 되고 조회·수정·삭제는 막혀 있습니다. ([테이블 정의](supabase/migrations/))
-- **AI 심층 점검**: 파일 20개·6만 자까지, IP당 분당 5회·하루 40회. Vercel 환경변수 `AI_GATEWAY_API_KEY`(또는 `OPENAI_API_KEY`)를 씁니다. 키가 `sk-`로 시작하면 OpenAI에 직접, 아니면 Vercel AI Gateway로 보냅니다. 모델은 `AI_CHECK_MODEL`로 바꿀 수 있고 기본값은 `gpt-5-mini`(추론 수준 medium)이고 응답에 수십 초가 걸립니다.
+- **AI 심층 점검**: 파일 20개·6만 자까지, IP당 분당 5회·하루 40회. Vercel 환경변수 `AI_GATEWAY_API_KEY`(또는 `OPENAI_API_KEY`)를 씁니다. 키가 `sk-`로 시작하면 OpenAI에 직접, 아니면 Vercel AI Gateway로 보냅니다. 모델은 `AI_CHECK_MODEL`로 바꿀 수 있고 기본값은 `gpt-5-mini`(추론 수준 medium)이고 응답에 30초~1분 반이 걸립니다.
 
 ## 직접 실행
 
@@ -68,7 +79,7 @@ python -m http.server 8000 --directory dist   # http://localhost:8000
 Node.js 20 이상에서 저장소 루트부터 실행합니다.
 
 ```sh
-node --test privacy.test.cjs ai-check.test.cjs   # 18개: 규칙 분석 7 + AI 응답 검증 11
+node --test privacy.test.cjs ai-check.test.cjs   # 19개: 규칙 분석 7 + AI 응답 검증 12
 npm ci --prefix mcp && npm test --prefix mcp     # 2개: MCP 연결과 비교
 ```
 
@@ -93,6 +104,7 @@ npm ci --prefix mcp && npm test --prefix mcp     # 2개: MCP 연결과 비교
 | `docs/개발기록.md` | 날짜별 개발 기록과 검증 결과 |
 | `docs/노션_원고.md` | 학술제 노션 페이지에 옮길 원고 |
 | `docs/examples/` | 정답을 표시한 가상 예제 10개, 측정 스크립트, 회차별 결과 |
+| `docs/examples/real/` | 실제 공개 프로젝트 2개의 정답표·측정 스크립트·결과 (코드는 커밋에서 내려받음) |
 | `docs/pdf/` · `docs/screenshots/` | PDF 생성 스크립트와 화면 캡처 |
 | `artifacts/` | 학술제 PDF, 오프라인 HTML (12월 10일 판, 규칙 점검만) |
 

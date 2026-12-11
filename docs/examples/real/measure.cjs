@@ -47,8 +47,13 @@ function score(findings, facts) {
       await sleep(13000);
       const started = Date.now();
       const response = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ files }) });
-      const data = await response.json();
-      if (!response.ok) throw new Error(`${project.name}: ${response.status} ${data.error}`);
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        // 실패도 결과로 남깁니다.
+        entry.ai.push({ error: `${response.status} ${data.error || ''}`.trim(), seconds: Math.round((Date.now() - started) / 1000) });
+        console.log(project.name, `AI ${run + 1}회 실패`, response.status, data.error);
+        continue;
+      }
       out.model = data.model;
       const s = { ...score(data.findings, project.facts), dropped: data.dropped, seconds: Math.round((Date.now() - started) / 1000) };
       entry.ai.push(s);
