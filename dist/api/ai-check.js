@@ -38,7 +38,7 @@ Rules:
 3. "line" is the line number shown before "|" on the line that contains the evidence. For a call that spans several lines, always cite the first line of the call (the line where the function or method name appears).
 4. "quote" is copied character-for-character from that line (without the line-number prefix), at most 120 characters, and must contain the evidence. Findings whose quote is not found in the file are discarded.
 5. If one line handles several items (for example destructuring email and journal), report a separate finding for each item.
-6. If the same item is collected in a form and again read from the request, those are two collection findings.
+6. Check every file, including short HTML files. Every form input, textarea or select whose name, id, type or placeholder shows that it takes personal data is a collection finding on its own line, even when the name is abbreviated (for example "receiver", "addr1", "cardNo", "contact"). If the same item is collected in a form and again read from the request, those are two collection findings. When one call both reads a request field and stores or sends it, report both the collection and the storage or transfer.
 7. For "transfer", set "destination" to the hostname only (no path, query or credentials). If the host is not visible, use "확인 필요". For other kinds set "destination" to "".
 8. Personal data means data about an identifiable person. Quantities, UI settings such as theme or language, city names, fixed text and other values that are not about a person are NOT personal data; never report them under any item. If a call only stores or sends such values (for example a fixed notification text or a public weather lookup), report nothing for it. Report a transfer with item "기타" and confidence "low" only when the request body is built from user or request data that you cannot see.
 9. Do not report a line that only reads or passes a whole object (for example "const p = await req.json()") without naming a personal data field; report the lines where the fields are named instead. Ignore commented-out code, test fixtures that are clearly mock data, and dependencies.
@@ -173,8 +173,8 @@ async function analyze(files, token, fetchImpl = fetch) {
   const provider = providerFor(token);
   const body = {
     model: provider.model,
-    max_completion_tokens: 8000,
-    reasoning_effort: 'low',
+    max_completion_tokens: 12000,
+    reasoning_effort: 'medium',
     messages: [
       { role: 'system', content: SYSTEM_PROMPT },
       { role: 'user', content: buildUserMessage(files) },
@@ -185,7 +185,7 @@ async function analyze(files, token, fetchImpl = fetch) {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(60000),
+    signal: AbortSignal.timeout(120000),
   });
   if (!response.ok) {
     const detail = await response.json().catch(() => null);

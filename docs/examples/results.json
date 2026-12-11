@@ -54,20 +54,16 @@
    },
    "ai": [
     {
-     "found": 10,
+     "found": 9,
      "hit": 9,
-     "extra": [
-      "transfer|기타|api/contact.js|4"
-     ],
+     "extra": [],
      "missed": [],
      "dropped": 0
     },
     {
-     "found": 10,
+     "found": 9,
      "hit": 9,
-     "extra": [
-      "transfer|기타|api/contact.js|4"
-     ],
+     "extra": [],
      "missed": [],
      "dropped": 0
     },
@@ -111,10 +107,13 @@
      "dropped": 0
     },
     {
-     "found": 6,
-     "hit": 6,
+     "found": 4,
+     "hit": 4,
      "extra": [],
-     "missed": [],
+     "missed": [
+      "storage|인증 정보|app/api/customer/route.ts|4",
+      "storage|주소|app/api/customer/route.ts|4"
+     ],
      "dropped": 0
     }
    ]
@@ -130,6 +129,13 @@
    "ai": [
     {
      "found": 7,
+     "hit": 7,
+     "extra": [],
+     "missed": [],
+     "dropped": 0
+    },
+    {
+     "found": 7,
      "hit": 6,
      "extra": [
       "transfer|기타|src/diary-handler.js|3"
@@ -137,13 +143,6 @@
      "missed": [
       "transfer|자유 입력|src/diary-handler.js|3"
      ],
-     "dropped": 0
-    },
-    {
-     "found": 7,
-     "hit": 7,
-     "extra": [],
-     "missed": [],
      "dropped": 0
     },
     {
@@ -167,37 +166,76 @@
    },
    "ai": [
     {
-     "found": 3,
+     "found": 0,
      "hit": 0,
-     "extra": [
-      "collection|기타|counter.html|1",
-      "storage|기기·접속 정보|theme.js|2",
-      "transfer|위치|theme.js|3"
-     ],
+     "extra": [],
      "missed": [],
      "dropped": 0
     },
     {
-     "found": 3,
+     "found": 0,
      "hit": 0,
-     "extra": [
-      "collection|기타|counter.html|1",
-      "storage|기기·접속 정보|theme.js|2",
-      "transfer|위치|theme.js|3"
-     ],
+     "extra": [],
      "missed": [],
      "dropped": 0
     },
     {
-     "found": 4,
+     "found": 0,
      "hit": 0,
-     "extra": [
-      "collection|자유 입력|counter.html|1",
-      "collection|기기·접속 정보|theme.js|1",
-      "storage|기기·접속 정보|theme.js|2",
-      "transfer|기타|theme.js|3"
-     ],
+     "extra": [],
      "missed": [],
+     "dropped": 0
+    }
+   ]
+  },
+  "order-checkout": {
+   "expected": 9,
+   "rule": {
+    "found": 1,
+    "hit": 0,
+    "extra": [
+     "transfer|기타|api/order.js|4"
+    ],
+    "missed": [
+     "collection|이름|checkout.html|2",
+     "collection|주소|checkout.html|3",
+     "collection|결제 정보|checkout.html|4",
+     "collection|이름|api/order.js|3",
+     "collection|주소|api/order.js|3",
+     "collection|결제 정보|api/order.js|3",
+     "transfer|결제 정보|api/order.js|4",
+     "storage|이름|api/order.js|5",
+     "storage|주소|api/order.js|5"
+    ]
+   },
+   "ai": [
+    {
+     "found": 6,
+     "hit": 6,
+     "extra": [],
+     "missed": [
+      "collection|이름|checkout.html|2",
+      "collection|주소|checkout.html|3",
+      "collection|결제 정보|checkout.html|4"
+     ],
+     "dropped": 0
+    },
+    {
+     "found": 9,
+     "hit": 9,
+     "extra": [],
+     "missed": [],
+     "dropped": 0
+    },
+    {
+     "found": 6,
+     "hit": 6,
+     "extra": [],
+     "missed": [
+      "collection|이름|checkout.html|2",
+      "collection|주소|checkout.html|3",
+      "collection|결제 정보|checkout.html|4"
+     ],
      "dropped": 0
     }
    ]
@@ -222,10 +260,15 @@
      "dropped": 0
     },
     {
-     "found": 4,
-     "hit": 4,
-     "extra": [],
-     "missed": [],
+     "found": 3,
+     "hit": 2,
+     "extra": [
+      "collection|전화번호|profile.js|2"
+     ],
+     "missed": [
+      "collection|전화번호|profile.js|3",
+      "storage|전화번호|profile.js|4"
+     ],
      "dropped": 0
     },
     {
@@ -313,9 +356,54 @@
      "dropped": 0
     },
     {
-     "found": 10,
-     "hit": 10,
+     "found": 7,
+     "hit": 7,
      "extra": [],
+     "missed": [
+      "collection|전화번호|signup.html|2",
+      "collection|이름|signup.html|3",
+      "collection|자유 입력|signup.html|4"
+     ],
+     "dropped": 0
+    }
+   ]
+  },
+  "student-sql": {
+   "expected": 6,
+   "rule": {
+    "found": 1,
+    "hit": 1,
+    "extra": [],
+    "missed": [
+     "storage|식별번호|schema.sql|3",
+     "storage|전화번호|schema.sql|4",
+     "storage|식별번호|import.js|3",
+     "storage|전화번호|import.js|3",
+     "transfer|식별번호|import.js|5"
+    ]
+   },
+   "ai": [
+    {
+     "found": 6,
+     "hit": 6,
+     "extra": [],
+     "missed": [],
+     "dropped": 0
+    },
+    {
+     "found": 6,
+     "hit": 6,
+     "extra": [],
+     "missed": [],
+     "dropped": 0
+    },
+    {
+     "found": 8,
+     "hit": 6,
+     "extra": [
+      "collection|식별번호|import.js|3",
+      "collection|전화번호|import.js|3"
+     ],
      "missed": [],
      "dropped": 0
     }
@@ -323,33 +411,33 @@
   }
  },
  "rule": {
-  "expected": 47,
-  "found": 23,
-  "hit": 19,
-  "precision": 0.8260869565217391,
-  "recall": 0.40425531914893614
+  "expected": 62,
+  "found": 25,
+  "hit": 20,
+  "precision": 0.8,
+  "recall": 0.3225806451612903
  },
  "ai": [
   {
-   "expected": 47,
-   "found": 51,
-   "hit": 46,
-   "precision": 0.9019607843137255,
-   "recall": 0.9787234042553191
+   "expected": 62,
+   "found": 59,
+   "hit": 59,
+   "precision": 1,
+   "recall": 0.9516129032258065
   },
   {
-   "expected": 47,
-   "found": 51,
-   "hit": 47,
-   "precision": 0.9215686274509803,
-   "recall": 1
+   "expected": 62,
+   "found": 61,
+   "hit": 59,
+   "precision": 0.9672131147540983,
+   "recall": 0.9516129032258065
   },
   {
-   "expected": 47,
-   "found": 51,
-   "hit": 47,
-   "precision": 0.9215686274509803,
-   "recall": 1
+   "expected": 62,
+   "found": 56,
+   "hit": 54,
+   "precision": 0.9642857142857143,
+   "recall": 0.8709677419354839
   }
  ],
  "model": "gpt-5-mini"

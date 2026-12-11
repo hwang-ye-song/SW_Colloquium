@@ -366,7 +366,7 @@
     if (!window.confirm(`선택한 코드 ${selected.length}개 파일(${chars.toLocaleString('ko-KR')}자)을 AI 분석 서버로 보냅니다.\n코드는 분석에만 쓰고 저장하지 않습니다. 비밀번호·API 키가 들어 있다면 지우고 보내세요.\n\n계속할까요?`)) return;
     const scan = lastScan;
     box.ai.disabled = true;
-    box.action.textContent = 'AI가 코드를 읽고 있습니다. 30초 정도 걸릴 수 있습니다.';
+    box.action.textContent = 'AI가 코드를 읽고 있습니다. 1분 정도 걸릴 수 있습니다.';
     try {
       const response = await fetch('/api/ai-check', {
         method: 'POST',
