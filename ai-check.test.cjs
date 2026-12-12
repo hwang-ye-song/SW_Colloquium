@@ -85,7 +85,27 @@ test('분당 요청 수를 제한한다', () => {
   assert.deepEqual(results, [false, false, false, false, false, true]);
 });
 
-test('답이 길이 한도에서 잘리면 그 이유를 알려 준다', async () => {
+test('답이 잘리면 추론 수준을 낮춰 한 번 다시 부른다', async () => {
+  const efforts = [];
+  const fetchImpl = async (url, options) => {
+    const body = JSON.parse(options.body);
+    efforts.push(body.reasoning_effort);
+    if (body.reasoning_effort === 'medium') return { ok: true, json: async () => ({ choices: [{ finish_reason: 'length', message: { content: '' } }] }) };
+    return { ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify({ findings: [finding()] }) } }] }) };
+  };
+  const original = console.error;
+  console.error = () => {};
+  try {
+    const result = await ai.analyze(files(), 'sk-test', fetchImpl);
+    assert.deepEqual(efforts, ['medium', 'low']);
+    assert.equal(result.effort, 'low');
+    assert.equal(result.findings.length, 1);
+  } finally {
+    console.error = original;
+  }
+});
+
+test('낮춰 다시 불러도 잘리면 그 이유를 알려 준다', async () => {
   const cut = async () => ({ ok: true, json: async () => ({ choices: [{ finish_reason: 'length', message: { content: '' } }], usage: { completion_tokens: 32000 } }) });
   const original = console.error;
   console.error = () => {};
@@ -116,7 +136,7 @@ test('모델이 없다는 답을 받으면 목록에서 다른 mini 모델을 �
   try {
     const result = await ai.analyze(files(), 'sk-test', fetchImpl);
     assert.equal(result.model, 'gpt-7-mini');
-    assert.deepEqual(models, ['gpt-5-mini', 'gpt-7-mini']);
+    assert.deepEqual(models, ['gpt-5.4-mini', 'gpt-7-mini']);
   } finally {
     console.error = original;
   }

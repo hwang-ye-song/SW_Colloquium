@@ -1,0 +1,187 @@
+{
+ "measuredAt": "2026-12-12",
+ "endpoint": "https://chulsi-jeongeom.vercel.app/api/ai-check",
+ "runs": 3,
+ "projects": {
+  "node-express-boilerplate": {
+   "files": 10,
+   "chars": 19107,
+   "required": 7,
+   "rule": {
+    "found": 5,
+    "requiredHit": [
+     "B1",
+     "B2"
+    ],
+    "missed": [
+     "B3",
+     "B4",
+     "B5",
+     "B6",
+     "B7"
+    ],
+    "optionalHit": [],
+    "unmatched": []
+   },
+   "ai": [
+    {
+     "found": 37,
+     "requiredHit": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B5",
+      "B6",
+      "B7"
+     ],
+     "missed": [],
+     "optionalHit": [],
+     "unmatched": [],
+     "dropped": 0,
+     "seconds": 58
+    },
+    {
+     "found": 27,
+     "requiredHit": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B5",
+      "B6",
+      "B7"
+     ],
+     "missed": [],
+     "optionalHit": [],
+     "unmatched": [],
+     "dropped": 0,
+     "seconds": 45
+    },
+    {
+     "found": 18,
+     "requiredHit": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B5",
+      "B6",
+      "B7"
+     ],
+     "missed": [],
+     "optionalHit": [],
+     "unmatched": [],
+     "dropped": 0,
+     "seconds": 48
+    }
+   ]
+  },
+  "microblog": {
+   "files": 13,
+   "chars": 39253,
+   "required": 10,
+   "rule": {
+    "found": 1,
+    "requiredHit": [],
+    "missed": [
+     "M1",
+     "M2",
+     "M3",
+     "M4",
+     "M5",
+     "M6",
+     "M7",
+     "M8",
+     "M9",
+     "M10"
+    ],
+    "optionalHit": [],
+    "unmatched": [
+     {
+      "kind": "transfer",
+      "item": "기타",
+      "path": "app/translate.py",
+      "line": 14,
+      "quote": "",
+      "destination": "api.cognitive.microsofttranslator.com"
+     }
+    ]
+   },
+   "ai": [
+    {
+     "found": 32,
+     "requiredHit": [
+      "M1",
+      "M2",
+      "M3",
+      "M4",
+      "M5",
+      "M6",
+      "M7",
+      "M8",
+      "M10"
+     ],
+     "missed": [
+      "M9"
+     ],
+     "optionalHit": [
+      "M11",
+      "M14",
+      "M16"
+     ],
+     "unmatched": [
+      {
+       "kind": "collection",
+       "item": "기타",
+       "path": "app/api/auth.py",
+       "line": 12,
+       "quote": "def verify_password(username, password):",
+       "destination": ""
+      }
+     ],
+     "dropped": 0,
+     "seconds": 101
+    },
+    {
+     "error": "502 AI가 답을 끝내기 전에 길이 한도에 닿았습니다. 파일 수를 줄여 다시 시도하세요.",
+     "seconds": 113
+    },
+    {
+     "found": 54,
+     "requiredHit": [
+      "M1",
+      "M2",
+      "M3",
+      "M4",
+      "M5",
+      "M6",
+      "M7",
+      "M8",
+      "M9",
+      "M10"
+     ],
+     "missed": [],
+     "optionalHit": [
+      "M11",
+      "M14",
+      "M16"
+     ],
+     "unmatched": [
+      {
+       "kind": "collection",
+       "item": "이름",
+       "path": "app/api/auth.py",
+       "line": 12,
+       "quote": "def verify_password(username, password):",
+       "destination": ""
+      }
+     ],
+     "dropped": 0,
+     "seconds": 94
+    }
+   ]
+  }
+ },
+ "model": "gpt-5.4-mini"
+}

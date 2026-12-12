@@ -192,13 +192,14 @@ function limited(ip, now = Date.now()) {
   return false;
 }
 
-async function analyze(files, token, fetchImpl = fetch, retried = false) {
+async function analyze(files, token, fetchImpl = fetch, retried = false, effort = 'medium') {
+  const started = Date.now();
   const provider = providerFor(token);
   const model = (!provider.fixed && discoveredModel) || provider.model;
   const body = {
     model,
     max_completion_tokens: 32000,
-    reasoning_effort: 'medium',
+    reasoning_effort: effort,
     messages: [
       { role: 'system', content: SYSTEM_PROMPT },
       { role: 'user', content: buildUserMessage(files) },
@@ -222,7 +223,7 @@ async function analyze(files, token, fetchImpl = fetch, retried = false) {
       console.error('ai-check model fallback', model, '->', next);
       if (next && next !== model) {
         discoveredModel = next;
-        return analyze(files, token, fetchImpl, true);
+        return analyze(files, token, fetchImpl, true, effort);
       }
     }
     if ([401, 402, 403].includes(response.status)) throw problem(503, 'AI 점검이 아직 설정되지 않았습니다. (AI 사용 권한·크레딧 확인 필요)');
@@ -234,10 +235,14 @@ async function analyze(files, token, fetchImpl = fetch, retried = false) {
   if (!parsed) {
     // 코드 내용은 남기지 않고, 원인을 가릴 수 있는 정보만 남깁니다.
     console.error('ai-check unparsed', choice && choice.finish_reason, data && data.usage && JSON.stringify(data.usage.completion_tokens_details || data.usage.completion_tokens));
+    // 생각이 길어져 답이 잘리면, 시간이 남아 있을 때 한 번만 추론 수준을 낮춰 다시 부릅니다.
+    if (choice && choice.finish_reason === 'length' && effort !== 'low' && Date.now() - started < 150000) {
+      return analyze(files, token, fetchImpl, retried, 'low');
+    }
     if (choice && choice.finish_reason === 'length') throw problem(502, 'AI가 답을 끝내기 전에 길이 한도에 닿았습니다. 파일 수를 줄여 다시 시도하세요.');
     throw problem(502, 'AI 응답을 정해진 양식으로 읽지 못했습니다. 다시 시도하세요.');
   }
-  return { ...validate(parsed, files), model };
+  return { ...validate(parsed, files), model, effort };
 }
 
 async function handler(req, res) {

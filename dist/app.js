@@ -413,7 +413,7 @@
       picked.clear();
       const ruleKeys = new Set(scan.summary.findings.map(item => `${item.kind}|${item.path}|${item.line}`));
       const onlyAi = data.findings.filter(item => !ruleKeys.has(`${item.kind}|${item.path}|${item.line}`)).length;
-      box.aiSummary.textContent = `AI 단서 ${data.findings.length}개 · 규칙 점검에 없던 단서 ${onlyAi}개${data.dropped ? ` · 근거를 확인하지 못해 제외 ${data.dropped}개` : ''}`;
+      box.aiSummary.textContent = `AI 단서 ${data.findings.length}개 · 규칙 점검에 없던 단서 ${onlyAi}개${data.dropped ? ` · 근거를 확인하지 못해 제외 ${data.dropped}개` : ''}${data.effort === 'low' ? ' · 답이 길어 간단히 다시 분석함' : ''}`;
       box.aiStats.replaceChildren(...FLOW.map(kind => {
         const stat = make('div', 'stat');
         stat.dataset.kind = kind;
