@@ -1,0 +1,406 @@
+{
+ "measuredAt": "2026-12-12",
+ "cases": 35,
+ "negatives": 15,
+ "expected": 20,
+ "hit": 20,
+ "miss": 0,
+ "extra": 0,
+ "rows": [
+  {
+   "name": "브라우저 컴포넌트의 service_role 키",
+   "expected": 1,
+   "hit": 1,
+   "miss": 0,
+   "extra": 0,
+   "got": [
+    "secret:supabase-service-role:src/components/Admin.jsx:2"
+   ]
+  },
+  {
+   "name": "HTML의 OpenAI 키",
+   "expected": 1,
+   "hit": 1,
+   "miss": 0,
+   "extra": 0,
+   "got": [
+    "secret:openai:public/index.html:2"
+   ]
+  },
+  {
+   "name": "VITE_ 접두사 OpenAI 키",
+   "expected": 1,
+   "hit": 1,
+   "miss": 0,
+   "extra": 0,
+   "got": [
+    "secret:public-env:src/chat.js:1"
+   ]
+  },
+  {
+   "name": "NEXT_PUBLIC_ service role",
+   "expected": 1,
+   "hit": 1,
+   "miss": 0,
+   "extra": 0,
+   "got": [
+    "secret:public-env:src/lib/admin.ts:1"
+   ]
+  },
+  {
+   "name": "REACT_APP_ Stripe 비밀",
+   "expected": 1,
+   "hit": 1,
+   "miss": 0,
+   "extra": 0,
+   "got": [
+    "secret:public-env:src/pay.js:1"
+   ]
+  },
+  {
+   "name": "서버 코드의 Anthropic 키",
+   "expected": 1,
+   "hit": 1,
+   "miss": 0,
+   "extra": 0,
+   "got": [
+    "secret:anthropic:api/chat.js:2"
+   ]
+  },
+  {
+   "name": "서버 코드의 Stripe 키",
+   "expected": 1,
+   "hit": 1,
+   "miss": 0,
+   "extra": 0,
+   "got": [
+    "secret:stripe:server/pay.js:1"
+   ]
+  },
+  {
+   "name": "GitHub 토큰",
+   "expected": 1,
+   "hit": 1,
+   "miss": 0,
+   "extra": 0,
+   "got": [
+    "secret:github:scripts/deploy.js:1"
+   ]
+  },
+  {
+   "name": "AWS 액세스 키",
+   "expected": 1,
+   "hit": 1,
+   "miss": 0,
+   "extra": 0,
+   "got": [
+    "secret:aws:server/s3.js:1"
+   ]
+  },
+  {
+   "name": "Supabase 비밀 키",
+   "expected": 1,
+   "hit": 1,
+   "miss": 0,
+   "extra": 0,
+   "got": [
+    "secret:supabase-secret:src/supabase.js:1"
+   ]
+  },
+  {
+   "name": "DB 주소의 비밀번호",
+   "expected": 1,
+   "hit": 1,
+   "miss": 0,
+   "extra": 0,
+   "got": [
+    "secret:db-url:server/db.js:1"
+   ]
+  },
+  {
+   "name": "PEM 개인 키",
+   "expected": 1,
+   "hit": 1,
+   "miss": 0,
+   "extra": 0,
+   "got": [
+    "secret:private-key:server/sign.js:1"
+   ]
+  },
+  {
+   "name": "이름이 비밀인 무작위 문자열",
+   "expected": 1,
+   "hit": 1,
+   "miss": 0,
+   "extra": 0,
+   "got": [
+    "secret:generic:src/config.js:1"
+   ]
+  },
+  {
+   "name": "로그인 없는 Express 고객 목록",
+   "expected": 1,
+   "hit": 1,
+   "miss": 0,
+   "extra": 0,
+   "got": [
+    "open:route:server/routes.js:1"
+   ]
+  },
+  {
+   "name": "로그인 없는 route→controller",
+   "expected": 1,
+   "hit": 1,
+   "miss": 0,
+   "extra": 0,
+   "got": [
+    "open:route:src/routes/user.route.js:3"
+   ]
+  },
+  {
+   "name": "로그인 없는 Next.js 주문 API",
+   "expected": 1,
+   "hit": 1,
+   "miss": 0,
+   "extra": 0,
+   "got": [
+    "open:route:app/api/orders/route.ts:1"
+   ]
+  },
+  {
+   "name": "로그인 없는 Flask 회원 목록",
+   "expected": 1,
+   "hit": 1,
+   "miss": 0,
+   "extra": 0,
+   "got": [
+    "open:route:app/views.py:1"
+   ]
+  },
+  {
+   "name": "RLS 없는 Supabase 고객 테이블",
+   "expected": 1,
+   "hit": 1,
+   "miss": 0,
+   "extra": 0,
+   "got": [
+    "open:rls:supabase/migrations/1.sql:1"
+   ]
+  },
+  {
+   "name": "누구나 읽는 Supabase 정책",
+   "expected": 1,
+   "hit": 1,
+   "miss": 0,
+   "extra": 0,
+   "got": [
+    "open:policy:supabase/migrations/1.sql:3"
+   ]
+  },
+  {
+   "name": "Firestore 누구나 읽기",
+   "expected": 1,
+   "hit": 1,
+   "miss": 0,
+   "extra": 0,
+   "got": [
+    "open:rules:firestore.rules:2"
+   ]
+  },
+  {
+   "name": "anon 키(공개용)",
+   "expected": 0,
+   "hit": 0,
+   "miss": 0,
+   "extra": 0,
+   "got": []
+  },
+  {
+   "name": "publishable 키(공개용)",
+   "expected": 0,
+   "hit": 0,
+   "miss": 0,
+   "extra": 0,
+   "got": []
+  },
+  {
+   "name": "Stripe 공개 키",
+   "expected": 0,
+   "hit": 0,
+   "miss": 0,
+   "extra": 0,
+   "got": []
+  },
+  {
+   "name": "자리표시 키",
+   "expected": 0,
+   "hit": 0,
+   "miss": 0,
+   "extra": 0,
+   "got": []
+  },
+  {
+   "name": "서버 환경변수로 읽기",
+   "expected": 0,
+   "hit": 0,
+   "miss": 0,
+   "extra": 0,
+   "got": []
+  },
+  {
+   "name": "공개 URL 변수",
+   "expected": 0,
+   "hit": 0,
+   "miss": 0,
+   "extra": 0,
+   "got": []
+  },
+  {
+   "name": "로컬 DB 주소",
+   "expected": 0,
+   "hit": 0,
+   "miss": 0,
+   "extra": 0,
+   "got": []
+  },
+  {
+   "name": "테스트 파일의 가짜 키",
+   "expected": 0,
+   "hit": 0,
+   "miss": 0,
+   "extra": 0,
+   "got": []
+  },
+  {
+   "name": "로그인 확인한 Express 경로",
+   "expected": 0,
+   "hit": 0,
+   "miss": 0,
+   "extra": 0,
+   "got": []
+  },
+  {
+   "name": "전역 router.use(auth)",
+   "expected": 0,
+   "hit": 0,
+   "miss": 0,
+   "extra": 0,
+   "got": []
+  },
+  {
+   "name": "개인정보 없는 공개 상품 목록",
+   "expected": 0,
+   "hit": 0,
+   "miss": 0,
+   "extra": 0,
+   "got": []
+  },
+  {
+   "name": "login_required Flask",
+   "expected": 0,
+   "hit": 0,
+   "miss": 0,
+   "extra": 0,
+   "got": []
+  },
+  {
+   "name": "RLS + 본인 행 정책",
+   "expected": 0,
+   "hit": 0,
+   "miss": 0,
+   "extra": 0,
+   "got": []
+  },
+  {
+   "name": "Supabase가 아닌 Postgres",
+   "expected": 0,
+   "hit": 0,
+   "miss": 0,
+   "extra": 0,
+   "got": []
+  },
+  {
+   "name": "로그인 필요한 Firestore 규칙",
+   "expected": 0,
+   "hit": 0,
+   "miss": 0,
+   "extra": 0,
+   "got": []
+  }
+ ],
+ "real": [
+  {
+   "project": "node-express-boilerplate",
+   "files": 52,
+   "counts": {
+    "secretBrowser": 0,
+    "secretRepo": 0,
+    "open": 0
+   },
+   "findings": []
+  },
+  {
+   "project": "microblog",
+   "files": 52,
+   "counts": {
+    "secretBrowser": 0,
+    "secretRepo": 0,
+    "open": 0
+   },
+   "findings": []
+  },
+  {
+   "project": "nextjs-subscription-payments",
+   "files": 63,
+   "counts": {
+    "secretBrowser": 0,
+    "secretRepo": 0,
+    "open": 0
+   },
+   "findings": []
+  },
+  {
+   "project": "node-express-boilerplate-보호제거",
+   "files": 52,
+   "counts": {
+    "secretBrowser": 0,
+    "secretRepo": 0,
+    "open": 2
+   },
+   "findings": [
+    "open route src/routes/v1/user.route.js:12 GET /",
+    "open route src/routes/v1/user.route.js:16 GET /:userId"
+   ]
+  },
+  {
+   "project": "microblog-보호제거",
+   "files": 52,
+   "counts": {
+    "secretBrowser": 0,
+    "secretRepo": 0,
+    "open": 6
+   },
+   "findings": [
+    "open route app/api/users.py:10 GET /users/<int:id>",
+    "open route app/api/users.py:15 GET /users",
+    "open route app/api/users.py:23 GET /users/<int:id>/followers",
+    "open route app/api/users.py:32 GET /users/<int:id>/following",
+    "open route app/main/routes.py:69 GET /user/<username>",
+    "open route app/main/routes.py:86 GET /user/<username>/popup"
+   ]
+  },
+  {
+   "project": "nextjs-subscription-payments-보호제거",
+   "files": 63,
+   "counts": {
+    "secretBrowser": 0,
+    "secretRepo": 0,
+    "open": 2
+   },
+   "findings": [
+    "open rls schema.sql:5 users 테이블 RLS 없음 (full_name)",
+    "open rls supabase/migrations/20230530034630_init.sql:5 users 테이블 RLS 없음 (full_name)"
+   ]
+  }
+ ]
+}

@@ -3,9 +3,9 @@
 제1회 소프트웨어융합대학 학술제 프로젝트입니다. 웹앱을 출시하기 전에 **내 코드가 어떤 개인정보를 받고(수집), 어디에 남기고(저장), 어디로 보내는지(외부 전송)** 를 파일과 줄 번호로 보여 줍니다. 결과에서 수정 프롬프트를 만들고, 고친 코드를 다시 점검해 무엇이 달라졌는지 비교합니다.
 
 - **공개 웹앱**: https://chulsi-jeongeom.vercel.app/ (로그인 없이 열립니다) · [이전 공개판](https://chulsi-jeongeom.supertoad1024.chatgpt.site/)
-- [학술제 결과물 PDF](artifacts/출시전검_학술제_결과물.pdf) (6쪽)
+- [학술제 결과물 PDF](artifacts/출시전검_학술제_결과물.pdf) (7쪽)
 - [개발 기록과 검증 결과](docs/개발기록.md) · [학술제 노션 원고](docs/노션_원고.md)
-- 화면: [데스크톱](docs/screenshots/desktop.png) · [모바일](docs/screenshots/mobile.png) · [AI 심층 점검 결과](docs/screenshots/ai-check.png) · [AI 단서 재점검 비교](docs/screenshots/ai-compare.png)
+- 화면: [데스크톱](docs/screenshots/desktop.png) · [모바일](docs/screenshots/mobile.png) · [AI 심층 점검 결과](docs/screenshots/ai-check.png) · [AI 단서 재점검 비교](docs/screenshots/ai-compare.png) · [추가 점검(유료 기능)](docs/screenshots/extra-checks.png)
 
 ## 1분 시연
 
@@ -15,6 +15,19 @@
 4. **AI 심층 점검**을 누르고 동의하면 AI가 같은 코드를 읽고 같은 양식으로 답합니다. 외부 전송 카드의 **수정 프롬프트에 넣기**를 고르고 **선택한 단서로 수정 프롬프트 복사**를 누르면, 파일·줄·인용 코드가 담긴 프롬프트가 복사되고 지금 결과가 비교 기준이 됩니다.
 5. **수정 후**를 누르고 다시 **AI 심층 점검**을 누르면 ‘이전 AI 점검과 비교’에 7개 → 6개, 프롬프트로 보낸 단서 1개 중 1개가 사라졌다고 표시됩니다.
 6. `docs/examples/signup-alias` 폴더를 선택해 점검하면 규칙 점검은 0개, AI 심층 점검은 10개를 찾습니다.
+7. 결과 아래 **추가 점검**에서 **가상 쇼핑몰 예시로 보기**를 누르면 브라우저 노출 키 2 · 로그인 없이 조회 2, 합계 4개가 나옵니다. 가상 쇼핑몰 **수정 후**를 누르면 0개가 됩니다.
+
+## 추가 점검: 유료 기능 (데모에서는 무료)
+
+| 점검 | 찾는 것 | 판단 근거 |
+| --- | --- | --- |
+| 서버 비밀 키 노출 | 브라우저로 가는 코드에 실린 키, 코드에 직접 적힌 키 | OpenAI·Anthropic·Stripe·AWS·GitHub·Slack·Supabase(service_role, `sb_secret_`) 키 형식, 비밀번호가 든 DB 주소, PEM 개인 키, `NEXT_PUBLIC_`·`VITE_`·`REACT_APP_` 같은 공개 접두사가 붙은 비밀 변수 이름 |
+| 로그인 없이 고객 정보 조회 | 로그인 확인 없이 고객 정보를 읽는 GET 경로, RLS가 없거나 누구나 읽게 둔 Supabase 테이블, 누구나 읽게 둔 Firebase 규칙 | Express·Next.js·SvelteKit·Flask·FastAPI 경로의 로그인 확인 유무, Supabase SQL의 RLS·정책, Firebase 규칙 |
+
+- 정식 버전에서는 **로그인 사용자 전용 유료 기능**으로 둘 계획이고, 학술제 데모에서는 무료로 열어 둡니다. 결제와 로그인은 아직 만들지 않았습니다. 기본 개인정보 흐름 점검과 AI 심층 점검은 지금처럼 쓸 수 있습니다.
+- 규칙 기반이라 브라우저 안에서 돌고 코드를 보내지 않으며, AI 호출이 없습니다. 키 값은 앞 6자만 보여 주고 수정 프롬프트와 저장 리포트에도 넣지 않습니다.
+- 경로 단서는 미들웨어처럼 코드 밖 보호를 모르기 때문에 ‘확인 필요’로, 키·RLS·Firebase 규칙은 ‘확실’로 표시합니다. 배포 서버에 실제 요청을 보내 확인하지는 않습니다.
+- 측정: 정답을 먼저 정한 가상 사례 35개에서 20/20을 찾았고 잘못 잡은 단서는 0개였습니다. 실제 공개 프로젝트 3개 원본에서 잘못 잡은 단서는 0개였습니다. 같은 3개에서 로그인 확인·RLS만 지운 사본에서는 9곳을 찾았습니다. 자세히: [docs/examples/extra/RESULTS.md](docs/examples/extra/RESULTS.md)
 
 ## 두 가지 점검
 
@@ -65,7 +78,8 @@
 브라우저 (dist/)
  ├─ index.html · styles.css   화면
  ├─ app.js                    입력 정리, 결과 표시, 비교, 프롬프트, 기록 저장, AI 점검 요청
- └─ privacy.js                규칙 분석기 (웹과 MCP가 같이 씀)
+ ├─ privacy.js                규칙 분석기 (웹과 MCP가 같이 씀)
+ └─ extra.js                  추가 점검: 비밀 키 노출 · 로그인 없이 조회 (유료 기능, 데모 무료)
         │
         ├─ ‘점검 기록 저장’ ─▶ Supabase check_records (날짜와 단계별 개수만, AI 개수 포함)
         └─ ‘AI 심층 점검’  ─▶ dist/api/ai-check.js (Vercel Function) ─▶ AI 모델
@@ -89,7 +103,7 @@ python -m http.server 8000 --directory dist   # http://localhost:8000
 Node.js 20 이상에서 저장소 루트부터 실행합니다.
 
 ```sh
-node --test privacy.test.cjs ai-check.test.cjs   # 24개: 규칙 분석 9 + AI 응답 검증 15
+node --test privacy.test.cjs ai-check.test.cjs extra.test.cjs   # 34개: 규칙 분석 9 + AI 응답 검증 15 + 추가 점검 10
 npm ci --prefix mcp && npm test --prefix mcp     # 2개: MCP 연결과 비교
 ```
 
@@ -107,14 +121,16 @@ npm ci --prefix mcp && npm test --prefix mcp     # 2개: MCP 연결과 비교
 | --- | --- |
 | `dist/` | 공개 웹앱 (Vercel 배포 루트) |
 | `dist/privacy.js` | 규칙 분석기 |
+| `dist/extra.js` | 추가 점검(비밀 키 노출 · 로그인 없이 조회) |
 | `dist/api/ai-check.js` | AI 심층 점검 서버 함수와 프롬프트 |
-| `privacy.test.cjs` · `ai-check.test.cjs` | 자동 테스트 |
+| `privacy.test.cjs` · `ai-check.test.cjs` · `extra.test.cjs` | 자동 테스트 |
 | `mcp/` | 로컬 MCP 서버, 가상 일기 앱 수정 전후 코드, 통합 테스트 |
 | `supabase/` | 점검 기록 테이블과 접근 정책 SQL |
 | `docs/개발기록.md` | 날짜별 개발 기록과 검증 결과 |
 | `docs/노션_원고.md` | 학술제 노션 페이지에 옮길 원고 |
 | `docs/examples/` | 정답을 표시한 가상 예제 11개, 측정 스크립트, 회차별 결과 |
 | `docs/examples/real/` | 실제 공개 프로젝트 2개의 정답표·측정 스크립트·결과 (코드는 커밋에서 내려받음) |
+| `docs/examples/extra/` | 추가 점검 측정: 가상 사례 35개와 실제 프로젝트 3개 결과 |
 | `docs/pdf/` · `docs/screenshots/` | PDF 생성 스크립트와 화면 캡처 |
 | `artifacts/` | 학술제 PDF, 오프라인 HTML (12월 10일 판, 규칙 점검만) |
 
@@ -122,4 +138,5 @@ npm ci --prefix mcp && npm test --prefix mcp     # 2개: MCP 연결과 비교
 
 - 규칙 점검은 대표적인 코드 패턴만 찾습니다. 동적으로 조립한 주소, 환경변수, 여러 서버를 거치는 흐름은 사람이 확인해야 합니다.
 - AI 심층 점검은 같은 코드에서도 실행마다 한두 개가 달라질 수 있고, 이유와 조치 문장은 매번 표현이 다릅니다. 놓치거나 과하게 잡을 수 있어 출시 전 직접 확인이 필요합니다.
+- 추가 점검은 코드만 읽습니다. 코드 밖 보호(미들웨어·대시보드 설정)와 로그인한 사용자의 권한 문제는 보지 못하고, 지원하지 않는 프레임워크에서 0개가 나와도 안전하다는 뜻이 아닙니다.
 - 단서 수가 줄었다고 운영상의 문제가 해결됐다는 뜻은 아닙니다. 실제 처리 위치, 보관 설정, 처리방침과의 일치는 별도로 확인합니다.

@@ -305,3 +305,25 @@ dialog .button { margin-top: 11px; }
 .ai-compare h4 { font-size: .96rem; }
 .ai-compare p { margin-top: 5px; color: var(--muted); font-size: .9rem; }
 .ai-compare .delta-counts { margin-top: 7px; }
+
+/* 추가 점검(유료 기능 · 데모 무료) */
+.extra-section { padding-top: 18px; border-top: 1px solid var(--ink); }
+.extra-section h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.paid-badge { padding: 2px 7px; border: 1px solid var(--amber); color: var(--amber); background: var(--amber-dark); font-size: .78rem; font-weight: 750; letter-spacing: 0; }
+.free-note { color: var(--teal); }
+.extra-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.extra-stats .stat { color: #8a1f1f; background: #f9e7e5; border-top-color: #b46a64; }
+.extra-stats .stat[data-zero="true"] { color: var(--teal); background: var(--teal-dark); border-top-color: #548c83; }
+.extra-summary { margin-top: 8px; color: var(--muted); font-size: .9rem; }
+.finding .tag-secret { color: #8a1f1f; background: #f9e7e5; }
+.finding .tag-open { color: var(--amber); background: var(--amber-dark); }
+.finding .tag-sure { color: var(--ink); background: var(--teal-dark); }
+.finding .tag-review { color: var(--muted); background: var(--raised); }
+.finding .masked { font-family: var(--mono); font-size: .82rem; color: var(--ink); }
+.extra-limits { margin-top: 12px; padding: 9px 12px; border: 1px solid var(--line); background: var(--raised); font-size: .88rem; }
+.extra-limits summary { cursor: pointer; font-weight: 750; }
+.extra-limits ul { margin: 7px 0 0; padding-inline-start: 18px; color: var(--muted); }
+.extra-limits li + li { margin-top: 3px; }
+.example-break { margin-inline-start: 8px; padding-inline-start: 12px !important; border-inline-start: 1px solid var(--line); }
+.example-break small { color: var(--amber); font-weight: 750; }
+@media (max-width: 640px) { .extra-stats .stat small { font-size: .78rem; } .extra-finding h4 { flex-wrap: wrap; } .example-break { margin-inline-start: 0; border: 0; padding-inline-start: 5px !important; } }

@@ -4,7 +4,7 @@
   const MAX_FILE_BYTES = 256 * 1024;
   const MAX_TOTAL_BYTES = 3 * 1024 * 1024;
   const MAX_FILES = 120;
-  const SOURCE_EXT = /\.(?:[cm]?[jt]sx?|html?|vue|svelte|sql|prisma|json|py|rb|php)$/i;
+  const SOURCE_EXT = /\.(?:[cm]?[jt]sx?|html?|vue|svelte|sql|prisma|json|py|rb|php|rules)$/i;
   const EXCLUDED_DIRS = new Set(['node_modules', 'dist', 'build', 'coverage', 'vendor', 'venv']);
   const POLICY_FILE = /(?:privacy(?:[-_. ]?policy)?|개인정보|처리방침)/i;
   const LOCK_FILE = /^(?:package-lock|npm-shrinkwrap|composer\.lock|yarn\.lock|pnpm-lock)/i;

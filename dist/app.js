@@ -2,6 +2,7 @@
   'use strict';
 
   const privacy = window.ReleasePrivacy;
+  const extra = window.ReleaseExtra;
   const get = id => document.getElementById(id);
   const box = {
     source: get('source-code'), input: get('file-input'), folder: get('folder-input'),
@@ -15,7 +16,14 @@
     ai: get('ai-check'), aiSection: get('ai-section'), aiSummary: get('ai-summary'), aiStats: get('ai-stats'), aiFindings: get('ai-findings'),
     aiCompare: get('ai-compare'), aiCopy: get('ai-copy'), aiSelectAll: get('ai-select-all'), aiNext: get('ai-next'),
     dialog: get('prompt-dialog'), prompt: get('prompt-text'),
+    shopBefore: get('shop-before'), shopAfter: get('shop-after'),
+    extraStats: get('extra-stats'), extraSummary: get('extra-summary'), extraFindings: get('extra-findings'),
+    extraCopy: get('extra-copy'), extraShop: get('extra-shop'), extraLimits: get('extra-limits'),
   };
+
+  // 가상 쇼핑몰 예시에 쓰는 가짜 service_role 키. 실행할 때 조립하며 실제로 쓸 수 있는 키가 아닙니다.
+  const fakeJwt = role => [{ alg: 'HS256', typ: 'JWT' }, { iss: 'supabase', ref: 'demo-shop', role }]
+    .map(part => btoa(JSON.stringify(part)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_')).join('.') + '.demo' + 'S1gnature0nly4Sample';
 
   const examples = {
     before: [
@@ -37,7 +45,63 @@
       ].join('\n') },
       { path: 'docs/privacy-policy.md', content: '# 가상 일기 앱의 개인정보 안내 문서 예시\n이메일과 일기를 사용자 계정 및 보관 기능에 사용합니다.' },
     ],
+    shopBefore: [
+      { path: 'src/components/AdminOrders.jsx', content: [
+        "'use client';",
+        "import { createClient } from '@supabase/supabase-js';",
+        `const supabase = createClient(SUPABASE_URL, "${fakeJwt('service_role')}");`,
+        "export const loadOrders = () => supabase.from('orders').select('*');",
+      ].join('\n') },
+      { path: 'src/lib/ask.js', content: [
+        'const key = import.meta.env.VITE_OPENAI_API_KEY;',
+        'export const ask = question => fetch("/api/ask", { method: "POST", headers: { "x-key": key }, body: question });',
+      ].join('\n') },
+      { path: 'server/orders.js', content: [
+        "router.get('/orders', async (req, res) => {",
+        "  const rows = await db.query('SELECT name, phone, address FROM orders');",
+        '  res.json(rows);',
+        '});',
+      ].join('\n') },
+      { path: 'supabase/migrations/001_orders.sql', content: [
+        'create table orders (',
+        '  id bigint primary key,',
+        '  user_id uuid,',
+        '  name text,',
+        '  phone text,',
+        '  address text',
+        ');',
+      ].join('\n') },
+    ],
+    shopAfter: [
+      { path: 'src/components/AdminOrders.jsx', content: [
+        "'use client';",
+        "export const loadOrders = () => fetch('/api/orders').then(res => res.json());",
+      ].join('\n') },
+      { path: 'src/lib/ask.js', content: 'export const ask = question => fetch("/api/ask", { method: "POST", body: question });' },
+      { path: 'server/orders.js', content: [
+        "router.get('/orders', requireAuth, async (req, res) => {",
+        "  const rows = await db.query('SELECT name, phone, address FROM orders WHERE user_id = $1', [req.user.id]);",
+        '  res.json(rows);',
+        '});',
+      ].join('\n') },
+      { path: 'supabase/migrations/001_orders.sql', content: [
+        'create table orders (',
+        '  id bigint primary key,',
+        '  user_id uuid,',
+        '  name text,',
+        '  phone text,',
+        '  address text',
+        ');',
+        'alter table orders enable row level security;',
+        'create policy "own orders" on orders for select to authenticated using (auth.uid() = user_id);',
+      ].join('\n') },
+    ],
   };
+  const demoLabels = {
+    before: '가상 일기 앱 · 수정 전', after: '가상 일기 앱 · 수정 후',
+    shopBefore: '가상 쇼핑몰 · 수정 전', shopAfter: '가상 쇼핑몰 · 수정 후',
+  };
+  const demoKind = version => (version && version.startsWith('shop') ? 'shop' : 'sample');
 
   const files = new Map();
   const encoder = new TextEncoder();
@@ -46,7 +110,7 @@
   const stageLabel = { collection: '수집', storage: '저장', transfer: '외부 전송', review: '문서 확인' };
   let demo = null;
   let lastScan = null;
-  const baselines = { sample: null, own: null };
+  const baselines = { sample: null, own: null, shop: null };
   let activeFilter = 'all';
   let loadingFiles = false;
 
@@ -90,6 +154,8 @@
     box.exampleTools.hidden = !demo;
     box.before.setAttribute('aria-pressed', String(demo === 'before'));
     box.after.setAttribute('aria-pressed', String(demo === 'after'));
+    box.shopBefore.setAttribute('aria-pressed', String(demo === 'shopBefore'));
+    box.shopAfter.setAttribute('aria-pressed', String(demo === 'shopAfter'));
     box.scan.disabled = loadingFiles || (!demo && !files.size && !box.source.value.trim());
   }
 
@@ -102,6 +168,7 @@
     box.record.disabled = true;
     box.ai.disabled = true;
     box.aiSection.hidden = true;
+    box.extraCopy.disabled = true;
   }
 
   async function receiveFiles(selected) {
@@ -253,6 +320,50 @@
     showFlow(summary);
     showDelta();
     showFindings();
+    showExtra();
+  }
+
+  // 추가 점검(유료 기능 · 데모 무료): 비밀 키 노출과 로그인 없이 고객 정보 조회.
+  function extraCard(item) {
+    const card = make('article', 'finding extra-finding');
+    const title = make('h4');
+    title.append(
+      make('span', `tag ${item.check === 'secret' ? 'tag-secret' : 'tag-open'}`, item.check === 'secret' ? (item.where === 'browser' ? '브라우저 노출 키' : '코드에 적힌 키') : '로그인 없이 조회'),
+      make('span', '', item.label),
+      make('span', `tag ${item.certainty === 'high' ? 'tag-sure' : 'tag-review'}`, item.certainty === 'high' ? '확실' : '확인 필요'),
+    );
+    card.append(title, make('p', 'location', renderedLocation(item)));
+    if (item.masked) card.append(make('p', 'masked', `값: ${item.masked}`));
+    card.append(make('p', '', item.reason), make('p', 'next-action', item.action));
+    if (item.note) card.append(make('p', '', item.note));
+    return card;
+  }
+
+  function extraItems(result) {
+    return [...result.secrets, ...result.open];
+  }
+
+  function showExtra() {
+    const result = lastScan.extra;
+    const tiles = [['브라우저 노출 키', result.counts.secretBrowser], ['코드에 적힌 키', result.counts.secretRepo], ['로그인 없이 조회', result.counts.open]];
+    box.extraStats.replaceChildren(...tiles.map(([label, count]) => {
+      const stat = make('div', 'stat');
+      stat.dataset.zero = String(count === 0);
+      stat.append(make('small', '', label), make('strong', '', String(count)));
+      return stat;
+    }));
+    const items = extraItems(result);
+    let summary = items.length
+      ? `단서 ${items.length}개 · 키 값은 앞부분만 보여 주고, 수정 프롬프트에도 넣지 않습니다.`
+      : '비밀 키 노출과 로그인 없이 조회되는 곳의 단서를 찾지 못했습니다. 아래 ‘보지 못하는 것’도 확인하세요.';
+    if (lastScan.kind === 'shop' && demo === 'shopAfter') {
+      const before = extraItems(extra.analyzeExtra(examples.shopBefore)).length;
+      summary = `수정 전 예시 ${before}개 → 수정 후 ${items.length}개. ${summary}`;
+    }
+    box.extraSummary.textContent = summary;
+    box.extraFindings.replaceChildren(...items.map(extraCard));
+    box.extraCopy.disabled = items.length === 0;
+    box.extraShop.hidden = lastScan.kind === 'shop';
   }
 
   function run() {
@@ -264,8 +375,8 @@
       return;
     }
     if (!selected.length) return;
-    const label = demo ? `가상 일기 앱 · ${demo === 'before' ? '수정 전' : '수정 후'}` : '내 프로젝트';
-    lastScan = { label, kind: demo ? 'sample' : 'own', summary: privacy.analyze(selected) };
+    const label = demo ? demoLabels[demo] : '내 프로젝트';
+    lastScan = { label, kind: demo ? demoKind(demo) : 'own', summary: privacy.analyze(selected), extra: extra.analyzeExtra(selected) };
     activeFilter = 'all';
     renderResult();
   }
@@ -276,6 +387,7 @@
     box.sourceStatus.textContent = '가상 예시만 점검합니다. 입력해 둔 내 코드는 분석에 섞이지 않습니다.';
     syncInputs();
     run();
+    if (demoKind(version) === 'shop') get('extra-section').scrollIntoView({ block: 'start', behavior: 'instant' });
   }
 
   function saveReport() {
@@ -289,6 +401,12 @@
       evidence: lastScan.summary.findings.map(({ key, ...item }) => item),
       comparison: baseline ? privacy.compare(baseline.summary, lastScan.summary) : undefined,
       aiFindings: lastAi && lastAi.scan === lastScan ? lastAi.findings : undefined,
+      extraChecks: {
+        plan: '유료 기능(로그인 사용자 전용) · 데모에서는 무료',
+        counts: lastScan.extra.counts,
+        findings: extraItems(lastScan.extra).map(({ reason, action, ...item }) => item),
+        limits: extra.LIMITS,
+      },
       limits: '문자열과 코드 패턴을 기준으로 찾은 단서입니다. 적용 범위, 데이터 이동 및 설정은 직접 확인해야 합니다.',
     };
     const url = URL.createObjectURL(new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json;charset=utf-8' }));
@@ -350,7 +468,7 @@
 
   // AI 결과와 비교 기준: 수정 프롬프트를 복사한 시점의 AI 결과를 같은 종류(가상 예시/내 코드)의 기준으로 둡니다.
   let lastAi = null;
-  const aiBaselines = { sample: null, own: null };
+  const aiBaselines = { sample: null, own: null, shop: null };
   const picked = new Set();
 
   function updateAiCopy() {
@@ -593,6 +711,17 @@
     });
   });
   box.before.addEventListener('click', () => sample('before'));
+  box.shopBefore.addEventListener('click', () => sample('shopBefore'));
+  box.shopAfter.addEventListener('click', () => sample('shopAfter'));
+  box.extraShop.addEventListener('click', () => sample('shopBefore'));
+  box.extraCopy.addEventListener('click', () => {
+    if (!lastScan) return;
+    const items = extraItems(lastScan.extra);
+    void copyPrompt(extra.extraPrompt(items), box.extraSummary).then(() => {
+      if (lastScan.kind === 'shop' && demo === 'shopBefore') box.extraSummary.textContent += ' 위의 가상 쇼핑몰 ‘수정 후’를 눌러 고친 코드를 확인하세요.';
+    });
+  });
+  box.extraLimits.replaceChildren(...extra.LIMITS.map(text => make('li', '', text)));
   box.after.addEventListener('click', () => sample('after'));
   get('return-own').addEventListener('click', () => {
     demo = null;
