@@ -92,7 +92,7 @@
       const path = String(file.path || '');
       if (TEST_PATH.test(path) || /\.(?:md|txt)$/i.test(path)) continue;
       const source = String(file.content || '');
-      const delivery = deliveryOf(path, source);
+      const delivery = file.delivery === 'browser' ? 'browser' : deliveryOf(path, source);
       const taken = [];
       const overlaps = (start, end) => taken.some(([a, b]) => start < b && end > a);
       const push = (item, index, length) => {
@@ -311,17 +311,19 @@
       : item)).sort((a, b) => a.path.localeCompare(b.path) || a.line - b.line);
   }
 
-  function analyzeExtra(files) {
+  // site: 배포된 사이트에서 가져온 화면 코드만 있을 때. 서버 코드가 없으므로 ‘로그인 없이 조회’는 판단하지 않습니다.
+  function analyzeExtra(files, options = {}) {
     const secrets = scanSecrets(files);
-    const open = scanOpenAccess(files);
+    const open = options.site ? [] : scanOpenAccess(files);
     return {
       secrets,
       open,
       counts: {
         secretBrowser: secrets.filter(item => item.where === 'browser').length,
         secretRepo: secrets.filter(item => item.where !== 'browser').length,
-        open: open.length,
+        open: options.site ? null : open.length,
       },
+      site: Boolean(options.site),
     };
   }
 

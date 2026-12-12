@@ -19,6 +19,7 @@
     shopBefore: get('shop-before'), shopAfter: get('shop-after'),
     extraStats: get('extra-stats'), extraSummary: get('extra-summary'), extraFindings: get('extra-findings'),
     extraCopy: get('extra-copy'), extraShop: get('extra-shop'), extraLimits: get('extra-limits'),
+    repoUrl: get('repo-url'), repoFetch: get('repo-fetch'), siteUrl: get('site-url'), siteFetch: get('site-fetch'),
   };
 
   // 가상 쇼핑몰 예시에 쓰는 가짜 service_role 키. 실행할 때 조립하며 실제로 쓸 수 있는 키가 아닙니다.
@@ -53,7 +54,7 @@
         "export const loadOrders = () => supabase.from('orders').select('*');",
       ].join('\n') },
       { path: 'src/lib/ask.js', content: [
-        'const key = import.meta.env.VITE_OPENAI_API_KEY;',
+        `const key = import.meta.env.${'VITE_'}OPENAI_API_KEY;`, // 이 앱 자체를 사이트 점검할 때 잡히지 않게 나눠 씀
         'export const ask = question => fetch("/api/ask", { method: "POST", headers: { "x-key": key }, body: question });',
       ].join('\n') },
       { path: 'server/orders.js', content: [
@@ -113,6 +114,7 @@
   const baselines = { sample: null, own: null, shop: null };
   let activeFilter = 'all';
   let loadingFiles = false;
+  let sourceInfo = null; // 주소로 가져온 경우 { type: 'github' | 'site', label }
 
   function make(tag, className, value) {
     const el = document.createElement(tag);
@@ -157,6 +159,8 @@
     box.shopBefore.setAttribute('aria-pressed', String(demo === 'shopBefore'));
     box.shopAfter.setAttribute('aria-pressed', String(demo === 'shopAfter'));
     box.scan.disabled = loadingFiles || (!demo && !files.size && !box.source.value.trim());
+    box.repoFetch.disabled = loadingFiles;
+    box.siteFetch.disabled = loadingFiles;
   }
 
   function invalidate() {
@@ -175,6 +179,7 @@
     if (loadingFiles) return;
     loadingFiles = true;
     demo = null;
+    sourceInfo = null;
     syncInputs();
     let loaded = 0;
     let skipped = 0;
@@ -349,7 +354,8 @@
     box.extraStats.replaceChildren(...tiles.map(([label, count]) => {
       const stat = make('div', 'stat');
       stat.dataset.zero = String(count === 0);
-      stat.append(make('small', '', label), make('strong', '', String(count)));
+      if (count === null) stat.dataset.skip = 'true';
+      stat.append(make('small', '', label), make('strong', '', count === null ? '—' : String(count)));
       return stat;
     }));
     const items = extraItems(result);
@@ -360,6 +366,7 @@
       const before = extraItems(extra.analyzeExtra(examples.shopBefore)).length;
       summary = `수정 전 예시 ${before}개 → 수정 후 ${items.length}개. ${summary}`;
     }
+    if (result.site) summary += ' 사이트 주소 점검은 서버 코드를 볼 수 없어 ‘로그인 없이 조회’는 판단하지 않았습니다.';
     box.extraSummary.textContent = summary;
     box.extraFindings.replaceChildren(...items.map(extraCard));
     box.extraCopy.disabled = items.length === 0;
@@ -375,8 +382,9 @@
       return;
     }
     if (!selected.length) return;
-    const label = demo ? demoLabels[demo] : '내 프로젝트';
-    lastScan = { label, kind: demo ? demoKind(demo) : 'own', summary: privacy.analyze(selected), extra: extra.analyzeExtra(selected) };
+    const label = demo ? demoLabels[demo] : sourceInfo ? sourceInfo.label : '내 프로젝트';
+    const siteOnly = !demo && sourceInfo && sourceInfo.type === 'site' && selected.every(file => file.delivery === 'browser');
+    lastScan = { label, kind: demo ? demoKind(demo) : 'own', summary: privacy.analyze(selected), extra: extra.analyzeExtra(selected, { site: siteOnly }) };
     activeFilter = 'all';
     renderResult();
   }
@@ -388,6 +396,120 @@
     syncInputs();
     run();
     if (demoKind(version) === 'shop') get('extra-section').scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
+
+  // ---- 주소로 가져오기 ----
+  function importFiles(list, info, message) {
+    demo = null;
+    files.clear();
+    for (const file of list) files.set(file.path, { ...file, bytes: encoder.encode(file.content).length });
+    sourceInfo = info;
+    syncInputs();
+    box.sourceStatus.textContent = message;
+    run();
+  }
+
+  async function mapLimit(items, limit, work) {
+    const results = new Array(items.length);
+    let next = 0;
+    await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
+      while (next < items.length) {
+        const index = next++;
+        results[index] = await work(items[index]);
+      }
+    }));
+    return results;
+  }
+
+  // GitHub 공개 저장소: 브라우저가 GitHub에서 직접 받습니다(출시전검 서버를 거치지 않음).
+  async function importRepo() {
+    const match = /^(?:https?:\/\/)?(?:www\.)?github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:\/tree\/([^/\s]+)(?:\/([^\s]*?))?)?\/?$/i.exec(box.repoUrl.value.trim());
+    if (!match) {
+      box.sourceStatus.textContent = 'https://github.com/소유자/저장소 형식의 공개 저장소 주소를 넣어 주세요.';
+      return;
+    }
+    const [, owner, repo, givenRef, subPath = ''] = match;
+    loadingFiles = true;
+    syncInputs();
+    box.sourceStatus.textContent = `GitHub ${owner}/${repo}에서 파일 목록을 가져오는 중입니다.`;
+    const api = path => fetch(`https://api.github.com/repos/${owner}/${repo}${path}`, { headers: { Accept: 'application/vnd.github+json' } });
+    try {
+      let ref = givenRef;
+      if (!ref) {
+        const info = await api('');
+        if (!info.ok) throw new Error(info.status === 404 ? '공개 저장소를 찾지 못했습니다. 비공개 저장소는 파일 선택으로 올려 주세요.' : info.status === 403 ? 'GitHub 요청 한도(시간당 60회)에 걸렸습니다. 잠시 후 다시 시도하세요.' : `GitHub가 ${info.status} 응답을 돌려줬습니다.`);
+        ref = (await info.json()).default_branch;
+      }
+      const treeResponse = await api(`/git/trees/${encodeURIComponent(ref)}?recursive=1`);
+      if (!treeResponse.ok) throw new Error(treeResponse.status === 403 ? 'GitHub 요청 한도(시간당 60회)에 걸렸습니다. 잠시 후 다시 시도하세요.' : '저장소의 파일 목록을 가져오지 못했습니다. 브랜치 이름을 확인하세요.');
+      const tree = await treeResponse.json();
+      const prefix = subPath.replace(/\/+$/, '');
+      const testLike = path => /(?:^|\/)(?:__tests__|tests?|spec|e2e|fixtures?|examples?|docs?)\//i.test(path) || /\.(?:test|spec)\./i.test(path);
+      const candidates = tree.tree
+        .filter(item => item.type === 'blob' && (!prefix || item.path.startsWith(`${prefix}/`)) && privacy.isSourceFile(item.path))
+        .sort((a, b) => Number(testLike(a.path)) - Number(testLike(b.path)) || a.path.localeCompare(b.path));
+      const picked = [];
+      let bytes = 0;
+      let skipped = 0;
+      for (const item of candidates) {
+        if (item.size > privacy.MAX_FILE_BYTES || picked.length >= privacy.MAX_FILES || bytes + item.size > privacy.MAX_TOTAL_BYTES) { skipped++; continue; }
+        picked.push(item);
+        bytes += item.size;
+      }
+      if (!picked.length) throw new Error('점검할 소스 파일을 찾지 못했습니다.');
+      box.sourceStatus.textContent = `GitHub ${owner}/${repo}에서 파일 ${picked.length}개를 받는 중입니다.`;
+      const loaded = await mapLimit(picked, 6, async item => {
+        const url = `https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(ref)}/${item.path.split('/').map(encodeURIComponent).join('/')}`;
+        try {
+          const response = await fetch(url);
+          if (!response.ok) return null;
+          const content = await response.text();
+          return content.includes('\0') ? null : { path: item.path, content };
+        } catch {
+          return null;
+        }
+      });
+      const list = loaded.filter(Boolean);
+      const failed = picked.length - list.length;
+      const notes = [skipped && `개수·크기 제한으로 ${skipped}개 제외`, failed && `받지 못한 파일 ${failed}개`, tree.truncated && '저장소가 커서 목록 일부만 받음'].filter(Boolean);
+      loadingFiles = false;
+      importFiles(list, { type: 'github', label: `GitHub ${owner}/${repo}${prefix ? `/${prefix}` : ''}` },
+        `GitHub ${owner}/${repo}(${ref})에서 소스 파일 ${list.length}개를 가져와 점검했습니다${notes.length ? ` · ${notes.join(' · ')}` : ''}.`);
+    } catch (error) {
+      box.sourceStatus.textContent = error instanceof TypeError ? 'GitHub에 연결하지 못했습니다. 네트워크를 확인하세요.' : error.message;
+    } finally {
+      loadingFiles = false;
+      syncInputs();
+    }
+  }
+
+  // 배포된 사이트(유료 기능 · 데모 무료): 다른 사이트 파일은 브라우저가 직접 못 읽어 서버 함수가 일반 방문처럼 가져옵니다.
+  async function importSite() {
+    const url = box.siteUrl.value.trim();
+    if (!url) {
+      box.sourceStatus.textContent = '점검할 사이트 주소를 넣어 주세요.';
+      return;
+    }
+    loadingFiles = true;
+    syncInputs();
+    box.sourceStatus.textContent = '사이트의 첫 페이지와 스크립트를 가져오는 중입니다.';
+    try {
+      const response = await fetch('/api/fetch-site', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || '사이트를 가져오지 못했습니다.');
+      const skip = data.skipped || {};
+      const notes = [skip.otherSite && `다른 사이트 스크립트 ${skip.otherSite}개 건너뜀`, skip.tooLarge && `너무 큰 파일 ${skip.tooLarge}개 제외`,
+        skip.failed && `받지 못한 파일 ${skip.failed}개`, skip.overLimit && `개수 제한으로 ${skip.overLimit}개 제외`].filter(Boolean);
+      const host = new URL(data.site).host;
+      loadingFiles = false;
+      importFiles(data.files, { type: 'site', label: `사이트 ${host}` },
+        `${host}에서 화면 파일 ${data.files.length}개(페이지 1 · 스크립트 ${data.files.length - 1})를 가져와 점검했습니다${notes.length ? ` · ${notes.join(' · ')}` : ''}. 서버 코드는 볼 수 없습니다.`);
+    } catch (error) {
+      box.sourceStatus.textContent = error instanceof TypeError ? '사이트 가져오기 기능에 연결하지 못했습니다. 공개 웹앱에서 시도하세요.' : error.message;
+    } finally {
+      loadingFiles = false;
+      syncInputs();
+    }
   }
 
   function saveReport() {
@@ -704,6 +826,10 @@
     syncInputs();
   });
   box.scan.addEventListener('click', run);
+  box.repoFetch.addEventListener('click', () => { void importRepo(); });
+  box.siteFetch.addEventListener('click', () => { void importSite(); });
+  box.repoUrl.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); void importRepo(); } });
+  box.siteUrl.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); void importSite(); } });
   document.querySelectorAll('[data-start-example]').forEach(control => {
     control.addEventListener('click', () => {
       sample('before', true);
