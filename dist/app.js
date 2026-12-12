@@ -321,6 +321,11 @@
       transfer_count: counts.transfer,
       review_count: counts.review,
     };
+    // 같은 점검에서 AI 심층 점검을 했다면 AI가 찾은 단계별 개수만 함께 남깁니다.
+    const ai = lastAi && lastAi.scan === lastScan ? lastAi.findings : null;
+    if (ai) {
+      for (const kind of FLOW) record[`ai_${kind}_count`] = ai.filter(item => item.kind === kind).length;
+    }
     box.record.disabled = true;
     box.action.textContent = '점검 기록을 저장하는 중입니다.';
     try {
@@ -330,7 +335,7 @@
         body: JSON.stringify(record),
       });
       if (!response.ok) throw new Error(String(response.status));
-      box.action.textContent = `점검 기록을 저장했습니다. (${record.checked_on} · 단서 ${lastScan.summary.findings.length}개)`;
+      box.action.textContent = `점검 기록을 저장했습니다. (${record.checked_on} · 단서 ${lastScan.summary.findings.length}개${ai ? ` · AI 단서 ${ai.length}개` : ''})`;
     } catch {
       box.action.textContent = '점검 기록을 저장하지 못했습니다. 잠시 후 다시 시도하세요.';
     } finally {
