@@ -13,6 +13,7 @@
     save: get('save-report'), copy: get('copy-all'), action: get('action-status'),
     keep: get('keep-baseline'), record: get('save-record'),
     ai: get('ai-check'), aiSection: get('ai-section'), aiSummary: get('ai-summary'), aiStats: get('ai-stats'), aiFindings: get('ai-findings'),
+    aiCompare: get('ai-compare'), aiCopy: get('ai-copy'), aiSelectAll: get('ai-select-all'), aiNext: get('ai-next'),
     dialog: get('prompt-dialog'), prompt: get('prompt-text'),
   };
 
@@ -287,6 +288,7 @@
       fileCount: lastScan.summary.fileCount,
       evidence: lastScan.summary.findings.map(({ key, ...item }) => item),
       comparison: baseline ? privacy.compare(baseline.summary, lastScan.summary) : undefined,
+      aiFindings: lastAi && lastAi.scan === lastScan ? lastAi.findings : undefined,
       limits: '문자열과 코드 패턴을 기준으로 찾은 단서입니다. 적용 범위, 데이터 이동 및 설정은 직접 확인해야 합니다.',
     };
     const url = URL.createObjectURL(new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json;charset=utf-8' }));
@@ -341,8 +343,33 @@
   const AI_MAX_CHARS = 60000;
   const confidenceLabel = { high: '확신 높음', medium: '확신 보통', low: '확신 낮음' };
 
+  // AI 결과와 비교 기준: 수정 프롬프트를 복사한 시점의 AI 결과를 같은 종류(가상 예시/내 코드)의 기준으로 둡니다.
+  let lastAi = null;
+  const aiBaselines = { sample: null, own: null };
+  const picked = new Set();
+
+  function updateAiCopy() {
+    box.aiCopy.disabled = picked.size === 0;
+    box.aiCopy.textContent = picked.size ? `선택한 단서 ${picked.size}개로 수정 프롬프트 복사` : '선택한 단서로 수정 프롬프트 복사';
+    const all = lastAi && lastAi.findings.length && picked.size === lastAi.findings.length;
+    box.aiSelectAll.textContent = all ? '모두 해제' : '모두 선택';
+    box.aiSelectAll.disabled = !lastAi || !lastAi.findings.length;
+  }
+
   function aiCard(item, ruleKeys) {
-    const card = make('article', 'finding');
+    const card = make('article', 'finding ai-finding');
+    const pick = make('label', 'pick');
+    const check = make('input');
+    check.type = 'checkbox';
+    check.checked = picked.has(item);
+    card.classList.toggle('is-picked', check.checked);
+    check.addEventListener('change', () => {
+      if (check.checked) picked.add(item); else picked.delete(item);
+      card.classList.toggle('is-picked', check.checked);
+      updateAiCopy();
+    });
+    pick.append(check, make('span', '', '수정 프롬프트에 넣기'));
+    card.append(pick);
     const title = make('h4');
     title.append(make('span', 'tag', stageLabel[item.kind]), make('span', '', item.item));
     title.append(make('span', `tag tag-${item.confidence}`, confidenceLabel[item.confidence]));
@@ -382,6 +409,8 @@
       const data = await response.json().catch(() => null);
       if (!response.ok || !data || !Array.isArray(data.findings)) throw new Error((data && data.error) || 'AI 심층 점검에 실패했습니다. 잠시 후 다시 시도하세요.');
       if (scan !== lastScan) return;
+      lastAi = { scan, kind: scan.kind, label: scan.label, paths: selected.map(file => file.path), findings: data.findings, picked: [] };
+      picked.clear();
       const ruleKeys = new Set(scan.summary.findings.map(item => `${item.kind}|${item.path}|${item.line}`));
       const onlyAi = data.findings.filter(item => !ruleKeys.has(`${item.kind}|${item.path}|${item.line}`)).length;
       box.aiSummary.textContent = `AI 단서 ${data.findings.length}개 · 규칙 점검에 없던 단서 ${onlyAi}개${data.dropped ? ` · 근거를 확인하지 못해 제외 ${data.dropped}개` : ''}`;
@@ -394,6 +423,11 @@
       box.aiFindings.replaceChildren(...(data.findings.length
         ? data.findings.map(item => aiCard(item, ruleKeys))
         : [make('p', 'finding-empty', 'AI가 수집·저장·외부 전송 단서를 찾지 못했습니다.')]));
+      showAiCompare();
+      updateAiCopy();
+      box.aiNext.textContent = box.aiCompare.hidden
+        ? '고칠 단서를 골라 수정 프롬프트로 복사하세요. 복사한 시점의 결과가 다음 AI 점검의 비교 기준이 됩니다.'
+        : '위 비교에서 고친 단서가 사라졌는지 확인하세요. 남은 단서를 골라 다시 복사할 수 있습니다.';
       box.aiSection.hidden = false;
       box.action.textContent = `AI 심층 점검을 마쳤습니다 (${Math.round((Date.now() - started) / 1000)}초). 아래 결과를 확인하세요.`;
     } catch (error) {
@@ -402,6 +436,45 @@
       clearInterval(timer);
       if (scan === lastScan) box.ai.disabled = false;
     }
+  }
+
+  function showAiCompare() {
+    const baseline = aiBaselines[lastAi.kind];
+    box.aiCompare.hidden = !baseline || baseline === lastAi;
+    if (box.aiCompare.hidden) return;
+    const delta = privacy.compareAi(baseline, lastAi);
+    const counts = make('div', 'delta-counts');
+    counts.append(
+      make('strong', '', `이번에 안 보인 단서 ${delta.absent.length}`),
+      make('strong', '', `새 단서 ${delta.added.length}`),
+      make('span', '', `유지 ${delta.unchanged.length}`),
+    );
+    const parts = [make('h4', '', `이전 AI 점검과 비교 · ${baseline.findings.length}개 → ${lastAi.findings.length}개`), counts];
+    if (baseline.picked.length) {
+      parts.push(make('p', '', `프롬프트로 보낸 단서 ${baseline.picked.length}개 중 ${delta.pickedAbsent.length}개가 이번에 보이지 않습니다.`));
+    }
+    const list = make('ul', 'delta-list');
+    for (const [label, items] of [['이번에 안 보임', delta.absent], ['새 단서', delta.added]]) {
+      for (const item of items.slice(0, 5)) list.append(make('li', '', `${label} · ${stageLabel[item.kind]} · ${item.item} · ${item.path}:${item.line}`));
+      if (items.length > 5) list.append(make('li', '', `${label} 외 ${items.length - 5}개`));
+    }
+    if (list.childElementCount) parts.push(list);
+    if (delta.addedFiles.length || delta.removedFiles.length) {
+      parts.push(make('p', '', `파일 범위가 달라졌습니다.${delta.addedFiles.length ? ` 추가: ${delta.addedFiles.join(', ')}.` : ''}${delta.removedFiles.length ? ` 빠짐: ${delta.removedFiles.join(', ')}.` : ''}`));
+    }
+    parts.push(make('p', '', 'AI 결과는 실행마다 조금 달라질 수 있습니다. 사라진 단서는 고친 코드에서 직접 확인하세요.'));
+    box.aiCompare.replaceChildren(...parts);
+  }
+
+  async function copyAiPrompt() {
+    if (!lastAi || !picked.size) return;
+    const items = lastAi.findings.filter(item => picked.has(item));
+    lastAi.picked = items;
+    aiBaselines[lastAi.kind] = lastAi;
+    await copyPrompt(privacy.promptForAi(items, lastAi.paths), box.aiNext);
+    box.aiNext.textContent = lastAi.kind === 'sample'
+      ? `단서 ${items.length}개로 수정 프롬프트를 복사하고, 지금 결과를 비교 기준으로 두었습니다. 위의 ‘수정 후’를 눌러 고친 코드로 바꾼 뒤 다시 AI 심층 점검을 누르세요.`
+      : `단서 ${items.length}개로 수정 프롬프트를 복사하고, 지금 결과를 비교 기준으로 두었습니다. 코드를 고친 뒤 같은 파일을 다시 선택해 점검하고 AI 심층 점검을 누르세요.`;
   }
 
   async function copyPrompt(prompt, status) {
@@ -536,6 +609,19 @@
   box.save.addEventListener('click', saveReport);
   box.record.addEventListener('click', () => { void saveRecord(); });
   box.ai.addEventListener('click', () => { void aiCheck(); });
+  box.aiCopy.addEventListener('click', () => { void copyAiPrompt(); });
+  box.aiSelectAll.addEventListener('click', () => {
+    if (!lastAi) return;
+    const all = picked.size === lastAi.findings.length;
+    picked.clear();
+    if (!all) lastAi.findings.forEach(item => picked.add(item));
+    box.aiFindings.querySelectorAll('.ai-finding').forEach((card, index) => {
+      const on = picked.has(lastAi.findings[index]);
+      card.querySelector('input').checked = on;
+      card.classList.toggle('is-picked', on);
+    });
+    updateAiCopy();
+  });
   box.copy.addEventListener('click', () => {
     if (lastScan) void copyPrompt(privacy.promptFor(lastScan.summary.findings), box.action);
   });

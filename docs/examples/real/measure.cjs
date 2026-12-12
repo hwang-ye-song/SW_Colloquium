@@ -60,5 +60,5 @@ function score(findings, facts) {
       console.log(project.name, `AI ${run + 1}회`, s.requiredHit.length, '/', entry.required, '찾은', s.found, '정답표 밖', s.unmatched.length, `${s.seconds}초`, s.missed.length ? `놓침 ${s.missed}` : '');
     }
   }
-  fs.writeFileSync(path.join(__dirname, 'results.json'), JSON.stringify(out, null, 1) + '\n');
+  fs.writeFileSync(path.join(__dirname, process.env.OUT || 'results.json'), JSON.stringify(out, null, 1) + '\n');
 })();

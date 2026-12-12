@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { analyze, compare, isSourceFile, promptFor } = require('./dist/privacy.js');
+const { analyze, compare, isSourceFile, promptFor, promptForAi, compareAi } = require('./dist/privacy.js');
 
 const source = (path, content) => ({ path, content });
 const form = source('src/diary.html', '<input name="email" type="email"><textarea name="journal"></textarea>');
@@ -68,4 +68,30 @@ test('environment files, dependencies, build output and locks are excluded', () 
   for (const file of ['src/index.tsx', 'src/form.vue', 'docs/privacy-policy.md', 'db/schema.sql']) {
     assert.equal(isSourceFile(file), true, file);
   }
+});
+
+const aiItem = (kind, item, path, line, quote, extra = {}) => ({ kind, item, path, line, quote, destination: '', confidence: 'high', reason: '이유', action: '조치', ...extra });
+
+test('AI 단서 중 고른 것만 파일·줄·인용 코드와 함께 수정 프롬프트로 만든다', () => {
+  const send = aiItem('transfer', '자유 입력', 'src/diary-handler.js', 3, 'await fetch("https://model.example/api/summary", {', { destination: 'model.example' });
+  const text = promptForAi([send], ['src/diary.html', 'src/diary-handler.js']);
+  assert.match(text, /1\. \[외부 전송 · 자유 입력\] src\/diary-handler\.js:3 → model\.example/);
+  assert.match(text, /코드: await fetch/);
+  assert.match(text, /점검한 파일: src\/diary\.html, src\/diary-handler\.js/);
+  assert.doesNotMatch(text, /2\. /);
+  assert.equal(promptForAi([], []), '');
+});
+
+test('두 번의 AI 점검을 줄 번호가 아니라 인용 코드로 비교한다', () => {
+  const collect = aiItem('collection', '이메일', 'a.js', 1, 'const { email } = req.body;');
+  const send = aiItem('transfer', '이메일', 'a.js', 3, 'await fetch(url, { body: email });');
+  const before = { paths: ['a.js'], findings: [collect, send], picked: [send] };
+  const after = { paths: ['a.js', 'policy.md'], findings: [{ ...collect, line: 2 }, aiItem('storage', '이메일', 'a.js', 4, 'db.save(email)')] };
+  const delta = compareAi(before, after);
+  assert.equal(delta.unchanged.length, 1);
+  assert.deepEqual(delta.absent, [send]);
+  assert.deepEqual(delta.pickedAbsent, [send]);
+  assert.equal(delta.added.length, 1);
+  assert.deepEqual(delta.addedFiles, ['policy.md']);
+  assert.deepEqual(delta.removedFiles, []);
 });

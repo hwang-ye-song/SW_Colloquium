@@ -201,6 +201,12 @@
               <p id="ai-summary"></p>
             </div>
             <div id="ai-stats" class="stats ai-stats"></div>
+            <div id="ai-compare" class="comparison ai-compare" hidden></div>
+            <div class="ai-actions">
+              <button id="ai-select-all" class="text-button" type="button">모두 선택</button>
+              <button id="ai-copy" class="button button-primary" type="button" disabled>선택한 단서로 수정 프롬프트 복사</button>
+            </div>
+            <p id="ai-next" class="inline-notice" aria-live="polite">고칠 단서를 골라 수정 프롬프트로 복사하세요. 복사한 시점의 결과가 다음 AI 점검의 비교 기준이 됩니다.</p>
             <div id="ai-findings"></div>
             <p class="preview-note">AI가 코드를 읽고 정해진 양식으로 답한 결과입니다. 인용한 코드가 실제 파일에 있는 단서만 표시하지만, 출시 전에 직접 확인하세요.</p>
           </div>

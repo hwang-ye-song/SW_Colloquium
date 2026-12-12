@@ -295,3 +295,13 @@ dialog .button { margin-top: 11px; }
 .finding .tag-high { color: var(--ink); background: var(--teal-dark); }
 .finding .tag-medium, .finding .tag-low { color: var(--muted); background: var(--raised); }
 .finding .quote { display: block; margin-top: 6px; padding: 6px 8px; border: 1px solid var(--line); background: var(--raised); font-size: .82rem; overflow-wrap: anywhere; white-space: pre-wrap; }
+
+.ai-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 9px; margin-top: 14px; }
+#ai-next { margin-top: 7px; }
+.ai-finding .pick { display: flex; align-items: center; gap: 7px; margin-bottom: 7px; color: var(--ink); font-size: .86rem; font-weight: 700; cursor: pointer; }
+.ai-finding .pick input { width: 17px; height: 17px; margin: 0; accent-color: var(--accent); }
+.ai-finding.is-picked { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.ai-compare { margin-top: 14px; padding: 12px; border: 1px solid var(--line); background: var(--raised); }
+.ai-compare h4 { font-size: .96rem; }
+.ai-compare p { margin-top: 5px; color: var(--muted); font-size: .9rem; }
+.ai-compare .delta-counts { margin-top: 7px; }

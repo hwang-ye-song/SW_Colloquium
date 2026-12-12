@@ -6,8 +6,8 @@
 
 // 키가 sk-로 시작하면 OpenAI에 직접, 아니면 Vercel AI Gateway로 보냅니다.
 const PROVIDERS = {
-  openai: { url: 'https://api.openai.com/v1/chat/completions', models: 'https://api.openai.com/v1/models', model: 'gpt-5-mini' },
-  gateway: { url: 'https://ai-gateway.vercel.sh/v1/chat/completions', models: 'https://ai-gateway.vercel.sh/v1/models', model: 'openai/gpt-5-mini' },
+  openai: { url: 'https://api.openai.com/v1/chat/completions', models: 'https://api.openai.com/v1/models', model: 'gpt-5.4-mini' },
+  gateway: { url: 'https://ai-gateway.vercel.sh/v1/chat/completions', models: 'https://ai-gateway.vercel.sh/v1/models', model: 'openai/gpt-5.4-mini' },
 };
 function providerFor(token) {
   const base = PROVIDERS[String(token).startsWith('sk-') ? 'openai' : 'gateway'];
@@ -56,13 +56,14 @@ Report one finding per (kind, item, file, line). Definitions:
 
 Rules:
 1. Only report what the code on the cited line actually shows. Do not guess about code you cannot see.
-2. "item" must be exactly one of: ${ITEMS.join(', ')}. Use "자유 입력" for free-form user text such as diary entries, messages, notes, prompts. Use "식별번호" for national ID, student ID, passport and similar numbers. Use "인증 정보" for passwords, tokens and session secrets tied to a person. Use "기타" only when nothing else fits.
+2. "item" must be exactly one of: ${ITEMS.join(', ')}. Use "자유 입력" for free-form user text such as diary entries, messages, notes, prompts. Use "식별번호" only for a number issued to a person in the real world, such as a resident registration number, student number, employee number, passport, driver license or alien registration number, and only when the code itself shows that (field name, label, comment, or a validation pattern such as a 10-digit studentNo). Use "인증 정보" for passwords, tokens and session secrets tied to a person. Use "기타" only when nothing else fits.
 3. "line" is the line number shown before "|" on the line that contains the evidence. For a call that spans several lines, always cite the first line of the call (the line where the function or method name appears).
 4. "quote" is copied character-for-character from that line (without the line-number prefix), at most 120 characters, and must contain the evidence. Findings whose quote is not found in the file are discarded.
 5. If one line handles several items (for example destructuring email and journal), report a separate finding for each item.
 6. Check every file, including short HTML files. Every form input, textarea or select whose name, id, type or placeholder shows that it takes personal data is a collection finding on its own line, even when the name is abbreviated (for example "receiver", "addr1", "cardNo", "contact"). If the same item is collected in a form and again read from the request, those are two collection findings. When one call both reads a request field and stores or sends it, report both the collection and the storage or transfer.
 7. For "transfer", set "destination" to the hostname only (no path, query or credentials). If the host is not visible, use "확인 필요". For other kinds set "destination" to "".
 8. Personal data means data about an identifiable person. Quantities, UI settings such as theme or language, city names, fixed text and other values that are not about a person are NOT personal data; never report them under any item. If a call only stores or sends such values (for example a fixed notification text or a public weather lookup), report nothing for it. Report a transfer with item "기타" and confidence "low" only when the request body is built from user or request data that you cannot see.
+   Internal identifiers that the app or database generates to link records are NOT personal data findings by themselves: primary and foreign keys and ids such as id, _id, userId, user_id, ownerId, authorId, courseId, ObjectId, UUID or auto-increment ids, a JWT "sub", session, job or token record ids. Never report them under "식별번호" or "기타", and do not report a line that only uses them to look up, update, delete or link records. Status and permission values (role, status, isAdmin, isEmailVerified, blacklisted) and query options (sort, page, limit) are not personal data either. A line that also handles real personal data (for example an insert that includes the email) is still reported for that data only.
 9. Do not report a line that only reads or passes a whole object (for example "const p = await req.json()") without naming a personal data field; report the lines where the fields are named instead. Ignore commented-out code, test fixtures that are clearly mock data, and dependencies.
 10. "confidence": "high" when the line directly shows the item and the operation; "medium" when the item is inferred from a variable defined elsewhere in the provided files; "low" when the data content is uncertain.
 11. "reason" and "action" are written in Korean, one sentence each, at most 90 characters. "reason" says what the line does with the item. "action" says what the developer should check or change before release from a privacy point of view: purpose notice, consent, data minimization, retention period, encryption or masking, privacy-policy wording, or disclosure of the third party. Do not give input-validation or content-moderation advice.

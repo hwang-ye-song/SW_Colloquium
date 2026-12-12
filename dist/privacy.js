@@ -235,7 +235,46 @@
     ].join('\n');
   }
 
-  const api = { analyze, compare, promptFor, isSourceFile, isExcludedPathPart, kindLabels, MAX_FILE_BYTES, MAX_TOTAL_BYTES, MAX_FILES };
+  // AI 심층 점검 단서 중 사용자가 고른 것만 수정 프롬프트로 만듭니다.
+  function promptForAi(items, paths) {
+    if (!items.length) return '';
+    const details = items.flatMap((item, index) => [
+      `${index + 1}. [${kindLabels[item.kind]} · ${item.item}] ${item.path}:${item.line}${item.destination ? ` → ${item.destination}` : ''}`,
+      `   코드: ${String(item.quote).trim()}`,
+      `   AI 판단: ${item.reason}`,
+      `   확인할 것: ${item.action}`,
+    ]);
+    return [
+      '아래는 출시 전 개인정보 흐름 점검(AI 심층 점검)에서 고른 코드 단서입니다.',
+      'AI가 찾은 단서라 틀릴 수 있습니다. 먼저 인용한 코드가 실제로 그렇게 동작하는지 확인하고, 수정이 필요하면 이유와 수정 범위를 제안해 주세요. 확인할 수 없는 내용은 질문으로 남겨 주세요.',
+      '',
+      ...details,
+      '',
+      `점검한 파일: ${(paths || []).join(', ')}`,
+      '수정한 뒤 같은 파일로 다시 점검합니다. 변경한 파일과 줄, 확인 방법을 정리해 주세요.',
+    ].join('\n');
+  }
+
+  // 두 번의 AI 심층 점검 결과를 비교합니다. 줄 번호는 수정하면 밀리므로 단계·항목·파일·인용 코드로 맞춥니다.
+  function aiKey(item) {
+    return [item.kind, item.item, item.path, String(item.quote).replace(/\s+/g, ' ').trim()].join('|');
+  }
+  function compareAi(before, after) {
+    const beforeKeys = new Set(before.findings.map(aiKey));
+    const afterKeys = new Set(after.findings.map(aiKey));
+    const beforePaths = new Set(before.paths || []);
+    const afterPaths = new Set(after.paths || []);
+    return {
+      absent: before.findings.filter(item => !afterKeys.has(aiKey(item))),
+      added: after.findings.filter(item => !beforeKeys.has(aiKey(item))),
+      unchanged: after.findings.filter(item => beforeKeys.has(aiKey(item))),
+      pickedAbsent: (before.picked || []).filter(item => !afterKeys.has(aiKey(item))),
+      addedFiles: [...afterPaths].filter(path => !beforePaths.has(path)),
+      removedFiles: [...beforePaths].filter(path => !afterPaths.has(path)),
+    };
+  }
+
+  const api = { analyze, compare, promptFor, promptForAi, compareAi, isSourceFile, isExcludedPathPart, kindLabels, MAX_FILE_BYTES, MAX_TOTAL_BYTES, MAX_FILES };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else window.ReleasePrivacy = api;
 })();

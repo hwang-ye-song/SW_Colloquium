@@ -1,0 +1,63 @@
+{
+ "measuredAt": "2026-12-12",
+ "endpoint": "https://chulsi-jeongeom.vercel.app/api/ai-check",
+ "runs": 2,
+ "examples": {
+  "enroll-ids": {
+   "expected": 4,
+   "rule": {
+    "found": 1,
+    "hit": 0,
+    "extra": [
+     "transfer|기타|routes/enroll.js|8"
+    ],
+    "missed": [
+     "storage|식별번호|models/enrollment.js|6",
+     "collection|식별번호|routes/enroll.js|6",
+     "storage|식별번호|routes/enroll.js|7",
+     "transfer|식별번호|routes/enroll.js|8"
+    ]
+   },
+   "ai": [
+    {
+     "found": 4,
+     "hit": 4,
+     "extra": [],
+     "missed": [],
+     "dropped": 0
+    },
+    {
+     "found": 4,
+     "hit": 4,
+     "extra": [],
+     "missed": [],
+     "dropped": 0
+    }
+   ]
+  }
+ },
+ "rule": {
+  "expected": 4,
+  "found": 1,
+  "hit": 0,
+  "precision": 0,
+  "recall": 0
+ },
+ "ai": [
+  {
+   "expected": 4,
+   "found": 4,
+   "hit": 4,
+   "precision": 1,
+   "recall": 1
+  },
+  {
+   "expected": 4,
+   "found": 4,
+   "hit": 4,
+   "precision": 1,
+   "recall": 1
+  }
+ ],
+ "model": "gpt-5.4-mini"
+}

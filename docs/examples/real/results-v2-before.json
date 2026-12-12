@@ -1,0 +1,281 @@
+{
+ "measuredAt": "2026-12-12",
+ "endpoint": "https://chulsi-jeongeom.vercel.app/api/ai-check",
+ "runs": 2,
+ "projects": {
+  "node-express-boilerplate": {
+   "files": 10,
+   "chars": 19107,
+   "required": 7,
+   "rule": {
+    "found": 5,
+    "requiredHit": [
+     "B1",
+     "B2"
+    ],
+    "missed": [
+     "B3",
+     "B4",
+     "B5",
+     "B6",
+     "B7"
+    ],
+    "optionalHit": [],
+    "unmatched": []
+   },
+   "ai": [
+    {
+     "found": 22,
+     "requiredHit": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B5",
+      "B6",
+      "B7"
+     ],
+     "missed": [],
+     "optionalHit": [],
+     "unmatched": [
+      {
+       "kind": "collection",
+       "item": "식별번호",
+       "path": "src/controllers/user.controller.js",
+       "line": 20,
+       "quote": "const user = await userService.getUserById(req.params.userId);",
+       "destination": ""
+      },
+      {
+       "kind": "collection",
+       "item": "식별번호",
+       "path": "src/controllers/user.controller.js",
+       "line": 28,
+       "quote": "const user = await userService.updateUserById(req.params.userId, req.body);",
+       "destination": ""
+      },
+      {
+       "kind": "collection",
+       "item": "식별번호",
+       "path": "src/controllers/user.controller.js",
+       "line": 33,
+       "quote": "await userService.deleteUserById(req.params.userId);",
+       "destination": ""
+      },
+      {
+       "kind": "collection",
+       "item": "이메일",
+       "path": "src/services/user.service.js",
+       "line": 11,
+       "quote": "if (await User.isEmailTaken(userBody.email)) {",
+       "destination": ""
+      },
+      {
+       "kind": "collection",
+       "item": "이메일",
+       "path": "src/services/user.service.js",
+       "line": 60,
+       "quote": "if (updateBody.email && (await User.isEmailTaken(updateBody.email, userId))) {",
+       "destination": ""
+      },
+      {
+       "kind": "storage",
+       "item": "식별번호",
+       "path": "src/models/token.model.js",
+       "line": 12,
+       "quote": "user: {",
+       "destination": ""
+      }
+     ],
+     "dropped": 0,
+     "seconds": 60
+    },
+    {
+     "found": 44,
+     "requiredHit": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B5",
+      "B6",
+      "B7"
+     ],
+     "missed": [],
+     "optionalHit": [],
+     "unmatched": [
+      {
+       "kind": "collection",
+       "item": "식별번호",
+       "path": "src/controllers/user.controller.js",
+       "line": 20,
+       "quote": "const user = await userService.getUserById(req.params.userId);",
+       "destination": ""
+      },
+      {
+       "kind": "collection",
+       "item": "식별번호",
+       "path": "src/controllers/user.controller.js",
+       "line": 28,
+       "quote": "const user = await userService.updateUserById(req.params.userId, req.body);",
+       "destination": ""
+      },
+      {
+       "kind": "collection",
+       "item": "식별번호",
+       "path": "src/controllers/user.controller.js",
+       "line": 33,
+       "quote": "await userService.deleteUserById(req.params.userId);",
+       "destination": ""
+      },
+      {
+       "kind": "collection",
+       "item": "식별번호",
+       "path": "src/validations/user.validation.js",
+       "line": 25,
+       "quote": "userId: Joi.string().custom(objectId),",
+       "destination": ""
+      },
+      {
+       "kind": "collection",
+       "item": "식별번호",
+       "path": "src/validations/user.validation.js",
+       "line": 31,
+       "quote": "userId: Joi.required().custom(objectId),",
+       "destination": ""
+      },
+      {
+       "kind": "collection",
+       "item": "식별번호",
+       "path": "src/validations/user.validation.js",
+       "line": 44,
+       "quote": "userId: Joi.string().custom(objectId),",
+       "destination": ""
+      },
+      {
+       "kind": "storage",
+       "item": "식별번호",
+       "path": "src/models/token.model.js",
+       "line": 12,
+       "quote": "user: {",
+       "destination": ""
+      }
+     ],
+     "dropped": 0,
+     "seconds": 77
+    }
+   ]
+  },
+  "microblog": {
+   "files": 13,
+   "chars": 39253,
+   "required": 10,
+   "rule": {
+    "found": 1,
+    "requiredHit": [],
+    "missed": [
+     "M1",
+     "M2",
+     "M3",
+     "M4",
+     "M5",
+     "M6",
+     "M7",
+     "M8",
+     "M9",
+     "M10"
+    ],
+    "optionalHit": [],
+    "unmatched": [
+     {
+      "kind": "transfer",
+      "item": "기타",
+      "path": "app/translate.py",
+      "line": 14,
+      "quote": "",
+      "destination": "api.cognitive.microsofttranslator.com"
+     }
+    ]
+   },
+   "ai": [
+    {
+     "found": 56,
+     "requiredHit": [
+      "M1",
+      "M2",
+      "M3",
+      "M4",
+      "M5",
+      "M6",
+      "M7",
+      "M8"
+     ],
+     "missed": [
+      "M9",
+      "M10"
+     ],
+     "optionalHit": [
+      "M11",
+      "M14",
+      "M16"
+     ],
+     "unmatched": [
+      {
+       "kind": "collection",
+       "item": "기타",
+       "path": "app/api/auth.py",
+       "line": 13,
+       "quote": "user = db.session.scalar(sa.select(User).where(User.username == username))",
+       "destination": ""
+      }
+     ],
+     "dropped": 0,
+     "seconds": 87
+    },
+    {
+     "found": 51,
+     "requiredHit": [
+      "M1",
+      "M2",
+      "M3",
+      "M4",
+      "M5",
+      "M6",
+      "M7",
+      "M8",
+      "M9"
+     ],
+     "missed": [
+      "M10"
+     ],
+     "optionalHit": [
+      "M11",
+      "M14",
+      "M16"
+     ],
+     "unmatched": [
+      {
+       "kind": "collection",
+       "item": "이름",
+       "path": "app/api/auth.py",
+       "line": 13,
+       "quote": "user = db.session.scalar(sa.select(User).where(User.username == username))",
+       "destination": ""
+      },
+      {
+       "kind": "transfer",
+       "item": "기타",
+       "path": "app/email.py",
+       "line": 9,
+       "quote": "mail.send(msg)",
+       "destination": "확인 필요"
+      }
+     ],
+     "dropped": 1,
+     "seconds": 92
+    }
+   ]
+  }
+ },
+ "model": "gpt-5.4-mini"
+}

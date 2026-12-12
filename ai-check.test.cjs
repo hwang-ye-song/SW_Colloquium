@@ -69,7 +69,7 @@ test('게이트웨이 응답을 검증된 결과로 바꾼다', async () => {
   assert.equal(sent.url, 'https://ai-gateway.vercel.sh/v1/chat/completions');
   await ai.analyze(files(), 'sk-test', fetchImpl);
   assert.equal(sent.url, 'https://api.openai.com/v1/chat/completions');
-  assert.equal(sent.body.model, 'gpt-5-mini');
+  assert.equal(sent.body.model, 'gpt-5.4-mini');
   assert.equal(sent.body.messages[0].role, 'system');
   assert.equal(sent.body.response_format.type, 'json_schema');
 });
