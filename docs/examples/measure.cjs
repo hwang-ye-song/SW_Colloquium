@@ -1,6 +1,7 @@
 'use strict';
 // 정답을 표시한 가상 예제로 규칙 점검과 AI 심층 점검의 정밀도·재현율을 잽니다.
 // 사용: node docs/examples/measure.cjs [AI 반복 횟수=3]  → docs/examples/results.json
+// ONLY=예제1,예제2 로 일부만, OUT=파일명 으로 저장 위치를 바꿀 수 있습니다.
 const fs = require('fs');
 const path = require('path');
 const privacy = require('../../dist/privacy.js');
@@ -33,7 +34,8 @@ function total(scores, expectedCount) {
 }
 
 (async () => {
-  const names = fs.readdirSync(path.join(ROOT, 'answers')).filter(name => name.endsWith('.json')).map(name => name.slice(0, -5)).sort();
+  const only = (process.env.ONLY || '').split(',').filter(Boolean);
+  const names = fs.readdirSync(path.join(ROOT, 'answers')).filter(name => name.endsWith('.json')).map(name => name.slice(0, -5)).filter(name => !only.length || only.includes(name)).sort();
   const examples = names.map(name => ({ name, files: walk(path.join(ROOT, name)), ...JSON.parse(fs.readFileSync(path.join(ROOT, 'answers', `${name}.json`), 'utf8')) }));
   const expectedCount = examples.reduce((n, e) => n + e.expected.length, 0);
   const out = { measuredAt: new Date().toISOString().slice(0, 10), endpoint: ENDPOINT, runs: RUNS, examples: {}, rule: null, ai: [] };
@@ -64,6 +66,6 @@ function total(scores, expectedCount) {
     out.ai.push(total(scores, expectedCount));
   }
   out.model = model;
-  fs.writeFileSync(path.join(ROOT, 'results.json'), JSON.stringify(out, null, 1) + '\n');
+  fs.writeFileSync(path.join(ROOT, process.env.OUT || 'results.json'), JSON.stringify(out, null, 1) + '\n');
   console.log('규칙', out.rule, '\nAI', out.ai);
 })();

@@ -1,0 +1,10 @@
+{
+ "description": "[ID 구분 보정 전 추가] 내부 계정·강의 ID(userId, courseId, enrollmentId, _id)와 학번(studentNo)이 함께 나온다. 학번만 식별번호로 세야 한다. 내부 ID와 상태 값은 단서가 아니다.",
+ "heldOut": true,
+ "expected": [
+  { "kind": "storage", "item": "식별번호", "path": "models/enrollment.js", "line": 6 },
+  { "kind": "collection", "item": "식별번호", "path": "routes/enroll.js", "line": 6 },
+  { "kind": "storage", "item": "식별번호", "path": "routes/enroll.js", "line": 7 },
+  { "kind": "transfer", "item": "식별번호", "path": "routes/enroll.js", "line": 8 }
+ ]
+}
