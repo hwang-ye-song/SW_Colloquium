@@ -95,3 +95,29 @@ test('답이 길이 한도에서 잘리면 그 이유를 알려 준다', async (
     console.error = original;
   }
 });
+
+test('가장 새로운 mini 모델을 고른다', () => {
+  assert.equal(ai.pickMiniModel(['gpt-4o-mini', 'gpt-5-mini', 'gpt-5.1-mini', 'gpt-5.1', 'gpt-5.1-mini-2026-01-01', 'text-embedding-3-small']), 'gpt-5.1-mini');
+  assert.equal(ai.pickMiniModel(['openai/gpt-5-mini', 'openai/gpt-6-mini']), 'openai/gpt-6-mini');
+  assert.equal(ai.pickMiniModel(['gpt-5', 'o3']), null);
+});
+
+test('모델이 없다는 답을 받으면 목록에서 다른 mini 모델을 골라 한 번 다시 부른다', async () => {
+  const models = [];
+  const fetchImpl = async (url, options) => {
+    if (url.endsWith('/v1/models')) return { ok: true, json: async () => ({ data: [{ id: 'gpt-5-mini' }, { id: 'gpt-7-mini' }] }) };
+    const body = JSON.parse(options.body);
+    models.push(body.model);
+    if (body.model !== 'gpt-7-mini') return { ok: false, status: 404, json: async () => ({ error: { code: 'model_not_found' } }) };
+    return { ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify({ findings: [finding()] }) } }] }) };
+  };
+  const original = console.error;
+  console.error = () => {};
+  try {
+    const result = await ai.analyze(files(), 'sk-test', fetchImpl);
+    assert.equal(result.model, 'gpt-7-mini');
+    assert.deepEqual(models, ['gpt-5-mini', 'gpt-7-mini']);
+  } finally {
+    console.error = original;
+  }
+});

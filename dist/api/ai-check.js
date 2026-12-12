@@ -6,12 +6,34 @@
 
 // 키가 sk-로 시작하면 OpenAI에 직접, 아니면 Vercel AI Gateway로 보냅니다.
 const PROVIDERS = {
-  openai: { url: 'https://api.openai.com/v1/chat/completions', model: 'gpt-5-mini' },
-  gateway: { url: 'https://ai-gateway.vercel.sh/v1/chat/completions', model: 'openai/gpt-5-mini' },
+  openai: { url: 'https://api.openai.com/v1/chat/completions', models: 'https://api.openai.com/v1/models', model: 'gpt-5-mini' },
+  gateway: { url: 'https://ai-gateway.vercel.sh/v1/chat/completions', models: 'https://ai-gateway.vercel.sh/v1/models', model: 'openai/gpt-5-mini' },
 };
 function providerFor(token) {
   const base = PROVIDERS[String(token).startsWith('sk-') ? 'openai' : 'gateway'];
-  return { url: base.url, model: process.env.AI_CHECK_MODEL || base.model };
+  return { url: base.url, models: base.models, model: process.env.AI_CHECK_MODEL || base.model, fixed: Boolean(process.env.AI_CHECK_MODEL) };
+}
+
+// 기본 모델이 없어졌거나 키에 권한이 없으면(404 model_not_found), 같은 키로 모델 목록을 받아
+// 가장 새로운 "gpt-<버전>-mini"를 고릅니다. 고른 모델은 이 인스턴스가 살아 있는 동안 기억합니다.
+let discoveredModel = null;
+function pickMiniModel(ids) {
+  const version = id => {
+    const match = /^(?:openai\/)?gpt-(\d+(?:\.\d+)*)-mini$/.exec(id);
+    return match ? match[1].split('.').map(Number) : null;
+  };
+  const newer = (a, b) => {
+    for (let i = 0; i < Math.max(a.length, b.length); i++) {
+      if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0);
+    }
+    return false;
+  };
+  let best = null;
+  for (const id of ids) {
+    const v = version(id);
+    if (v && (!best || newer(v, best.v))) best = { id, v };
+  }
+  return best ? best.id : null;
 }
 const MAX_FILES = 20;
 const MAX_TOTAL_CHARS = 60000;
@@ -169,10 +191,11 @@ function limited(ip, now = Date.now()) {
   return false;
 }
 
-async function analyze(files, token, fetchImpl = fetch) {
+async function analyze(files, token, fetchImpl = fetch, retried = false) {
   const provider = providerFor(token);
+  const model = (!provider.fixed && discoveredModel) || provider.model;
   const body = {
-    model: provider.model,
+    model,
     max_completion_tokens: 32000,
     reasoning_effort: 'medium',
     messages: [
@@ -189,7 +212,18 @@ async function analyze(files, token, fetchImpl = fetch) {
   });
   if (!response.ok) {
     const detail = await response.json().catch(() => null);
-    console.error('ai-check upstream', response.status, detail && detail.error && (detail.error.code || detail.error.type));
+    const code = detail && detail.error && (detail.error.code || detail.error.type);
+    console.error('ai-check upstream', response.status, code);
+    if (response.status === 404 && code === 'model_not_found' && !provider.fixed && !retried) {
+      const list = await fetchImpl(provider.models, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(15000) })
+        .then(r => (r.ok ? r.json() : null)).catch(() => null);
+      const next = pickMiniModel(((list && list.data) || []).map(m => m && m.id).filter(Boolean));
+      console.error('ai-check model fallback', model, '->', next);
+      if (next && next !== model) {
+        discoveredModel = next;
+        return analyze(files, token, fetchImpl, true);
+      }
+    }
     if ([401, 402, 403].includes(response.status)) throw problem(503, 'AI 점검이 아직 설정되지 않았습니다. (AI 사용 권한·크레딧 확인 필요)');
     throw problem(response.status === 429 ? 503 : 502, 'AI 분석 서버가 응답하지 않았습니다. 잠시 후 다시 시도하세요.');
   }
@@ -202,7 +236,7 @@ async function analyze(files, token, fetchImpl = fetch) {
     if (choice && choice.finish_reason === 'length') throw problem(502, 'AI가 답을 끝내기 전에 길이 한도에 닿았습니다. 파일 수를 줄여 다시 시도하세요.');
     throw problem(502, 'AI 응답을 정해진 양식으로 읽지 못했습니다. 다시 시도하세요.');
   }
-  return { ...validate(parsed, files), model: provider.model };
+  return { ...validate(parsed, files), model };
 }
 
 async function handler(req, res) {
@@ -227,4 +261,4 @@ async function handler(req, res) {
 }
 
 module.exports = handler;
-Object.assign(module.exports, { SYSTEM_PROMPT, normalizeFiles, buildUserMessage, parseModelJson, validate, analyze, limited, KINDS, ITEMS });
+Object.assign(module.exports, { pickMiniModel, SYSTEM_PROMPT, normalizeFiles, buildUserMessage, parseModelJson, validate, analyze, limited, KINDS, ITEMS });
