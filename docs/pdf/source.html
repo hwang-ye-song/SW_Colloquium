@@ -43,6 +43,10 @@
   .counts thead th { background: var(--raised); color: var(--accent); font-weight: 700; }
   .counts tr.after td { font-weight: 800; }
   .shot.ai { height: 88mm; object-fit: cover; object-position: top; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; margin-top: 4mm; }
+  .pair h2 { margin: 0 0 2mm; font-size: 11pt; }
+  .pair h2 span { color: var(--accent); margin-right: 1.5mm; }
+  .pair .shot { height: auto; }
 </style>
 </head>
 <body>
@@ -60,7 +64,7 @@
     <strong>가상 일기 앱에서 코드 단서 8개 → 6개</strong>
     <div class="links"><a href="https://chulsi-jeongeom.vercel.app/">공개 웹앱 열기</a><a href="https://chulsi-jeongeom.vercel.app/#demo">가상 일기 앱 시연 열기</a></div>
   </div>
-  <div class="foot"><span>출시전검 · 한양대학교 ERICA 인공지능학과</span><span>1 / 5</span></div>
+  <div class="foot"><span>출시전검 · 한양대학교 ERICA 인공지능학과</span><span>1 / 6</span></div>
 </section>
 
 <section class="page">
@@ -74,7 +78,7 @@
     <div><h2><span>04</span>재점검</h2><img class="shot" src="shots/step4.jpg" alt="4단계 재점검 화면"><p>수정본에서 줄어든 단서 2개와 유지된 단서 6개를 확인합니다.</p></div>
   </div>
   <div class="callout"><p>웹앱의 ‘가상 일기 앱 시연’을 누르면 점검 화면에서 같은 샘플을 실행할 수 있습니다. 다음 두 쪽에는 그 실행 결과를 담았습니다.</p></div>
-  <div class="foot"><span>출시전검 · 한양대학교 ERICA 인공지능학과</span><span>2 / 5</span></div>
+  <div class="foot"><span>출시전검 · 한양대학교 ERICA 인공지능학과</span><span>2 / 6</span></div>
 </section>
 
 <section class="page">
@@ -87,7 +91,7 @@
     <tr><th>외부 전송 1개</th><td>src/diary-handler.js 3줄의 가상 외부 요약 요청에 일기 내용이 포함됩니다.</td></tr>
     <tr><th>문서 확인 1개</th><td>수정 전 점검 범위에서 개인정보 안내 파일이 확인되지 않았습니다.</td></tr>
   </table>
-  <div class="foot"><span>출시전검 · 한양대학교 ERICA 인공지능학과</span><span>3 / 5</span></div>
+  <div class="foot"><span>출시전검 · 한양대학교 ERICA 인공지능학과</span><span>3 / 6</span></div>
 </section>
 
 <section class="page">
@@ -105,7 +109,7 @@
   <p>외부 전송 단서와 문서 확인 항목이 사라졌고, 수집·저장 단서 6개는 유지됐습니다. 안내 파일의 실제 내용과 운영 환경의 데이터 흐름은 별도 확인이 필요합니다.</p>
   <p>공개 웹앱에서 네 단계 시연과 수정 전후 비교를 실행해 확인했습니다.</p>
   <p><a href="https://chulsi-jeongeom.vercel.app/#demo">공개 웹앱에서 다시 점검하기</a></p>
-  <div class="foot"><span>출시전검 · 한양대학교 ERICA 인공지능학과</span><span>4 / 5</span></div>
+  <div class="foot"><span>출시전검 · 한양대학교 ERICA 인공지능학과</span><span>4 / 6</span></div>
 </section>
 
 <section class="page">
@@ -121,7 +125,7 @@
     </tbody>
   </table>
   <table class="counts">
-    <thead><tr><th>실제 공개 프로젝트 2개 · 꼭 찾을 사실 17개</th><th>정답표 해당</th><th>찾은 비율</th></tr></thead>
+    <thead><tr><th>실제 공개 프로젝트 2개 · 꼭 찾을 사실 17개 (12.11. 첫 측정)</th><th>정답표 해당</th><th>찾은 비율</th></tr></thead>
     <tbody>
       <tr><td>규칙 점검</td><td>83%</td><td>12% (2/17)</td></tr>
       <tr class="after"><td>AI 심층 점검 (3회 합계)</td><td>87%</td><td>98% (50/51)</td></tr>
@@ -133,8 +137,33 @@
     <tr><th>동의 후 전송</th><td>기본 점검은 코드를 보내지 않습니다. AI 점검은 누르고 동의할 때만 보내며 저장하지 않습니다.</td></tr>
     <tr><th>측정의 범위</th><td>가상 예제 8개는 프롬프트 보정에 쓰였습니다. 실제 프로젝트(Express API, Flask 블로그)는 보정에 쓰지 않았고, 내부 사용자 번호를 식별번호로 세는 등 과하게 세는 경향이 있었습니다.</td></tr>
   </table>
-  <div class="foot"><span>출시전검 · 한양대학교 ERICA 인공지능학과</span><span>5 / 5</span></div>
+  <div class="foot"><span>출시전검 · 한양대학교 ERICA 인공지능학과</span><span>5 / 6</span></div>
 </section>
 
+<section class="page">
+  <div class="running"><b>제1회 소프트웨어융합대학 학술제</b><span>AI 단서 재점검 · 오탐 보정</span></div>
+  <h1>AI가 찾은 것도 <em>고치고 다시 확인합니다</em></h1>
+  <p class="sub">고칠 단서만 골라 파일·줄·인용 코드가 담긴 수정 프롬프트로 복사하면, 그때 결과가 기준이 됩니다. 고친 뒤 다시 AI 점검하면 보낸 단서가 사라졌는지 보여 줍니다.</p>
+  <div class="pair">
+    <figure><h2><span>01</span>단서를 골라 프롬프트로</h2><img class="shot" src="shots/ai-pick.jpg" alt="AI 단서 선택과 프롬프트 복사 화면"><figcaption>가상 일기 앱 · 외부 전송 단서 1개 선택 후 복사</figcaption></figure>
+    <figure><h2><span>02</span>고친 뒤 다시 점검</h2><img class="shot" src="shots/ai-compare.jpg" alt="이전 AI 점검과 비교 화면"><figcaption>‘수정 후’ 재점검 · 7개 → 6개, 보낸 단서 1개 중 1개 사라짐</figcaption></figure>
+  </div>
+  <p style="margin-top:3mm">코드를 고치면 줄 번호가 밀리므로, 단계·항목·파일·인용 코드가 같으면 같은 단서로 봅니다. 2026년 12월 12일 공개 웹앱에서 실제 AI로 실행한 화면입니다.</p>
+  <h2>가장 큰 오탐을 고쳤습니다: 내부 계정 ID ≠ 식별번호</h2>
+  <p>실제 프로젝트에서 AI가 <b>userId</b> 같은 내부 번호를 주민번호·학번과 같은 ‘식별번호’로 세었습니다. 식별번호는 코드에 근거(필드 이름·검증 패턴)가 보이는 실제 발급 번호만, 앱이 만든 ID와 상태 값은 단서가 아니라고 프롬프트를 고쳤습니다.</p>
+  <table class="counts">
+    <thead><tr><th>실제 공개 프로젝트 2개 · 같은 모델(gpt-5.4-mini)</th><th>꼭 찾을 사실</th><th>정답표 밖 단서</th><th>식별번호 오탐</th></tr></thead>
+    <tbody>
+      <tr><td>보정 전 · 4회 실행</td><td>31/34</td><td>16</td><td>11</td></tr>
+      <tr class="after"><td>보정 후 · 5회 실행</td><td>40/41</td><td>2</td><td>0</td></tr>
+      <tr><td>가상 예제 11개 · 보정 후 1회 (학번 예제 포함)</td><td>66/66</td><td>0</td><td>0</td></tr>
+    </tbody>
+  </table>
+  <table class="notes">
+    <tr><th>모델 변경</th><td>12월 12일 쓰던 모델이 "찾을 수 없음"을 돌려줘, 같은 키로 쓸 수 있는 최신 mini 모델로 바꾸고 보정 전도 다시 쟀습니다.</td></tr>
+    <tr><th>남은 문제</th><td>보정 후 1회는 답이 출력 한도에 닿아 실패해, 잘리면 추론 수준을 낮춰 다시 부르게 했습니다. 번역·메일 전송을 가끔 놓칩니다.</td></tr>
+  </table>
+  <div class="foot"><span>출시전검 · 한양대학교 ERICA 인공지능학과</span><span>6 / 6</span></div>
+</section>
 </body>
 </html>
