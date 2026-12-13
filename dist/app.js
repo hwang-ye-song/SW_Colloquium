@@ -3,6 +3,7 @@
 
   const privacy = window.ReleasePrivacy;
   const extra = window.ReleaseExtra;
+  const consent = window.ReleaseConsent;
   const get = id => document.getElementById(id);
   const box = {
     source: get('source-code'), input: get('file-input'), folder: get('folder-input'),
@@ -20,6 +21,13 @@
     extraStats: get('extra-stats'), extraSummary: get('extra-summary'), extraFindings: get('extra-findings'),
     extraCopy: get('extra-copy'), extraShop: get('extra-shop'), extraLimits: get('extra-limits'),
     repoUrl: get('repo-url'), repoFetch: get('repo-fetch'), siteUrl: get('site-url'), siteFetch: get('site-fetch'),
+    consentSection: get('consent-section'), consentDetails: get('consent-details'),
+    consentEvidence: get('consent-evidence-list'), consentEmpty: get('consent-evidence-empty'),
+    consentPreview: get('consent-preview'), consentCopy: get('consent-copy'), consentStatus: get('consent-copy-status'),
+  };
+  const consentFields = {
+    items: get('consent-items'), purpose: get('consent-purpose'),
+    retention: get('consent-retention'), refusal: get('consent-refusal'),
   };
 
   // 가상 쇼핑몰 예시에 쓰는 가짜 service_role 키. 실행할 때 조립하며 실제로 쓸 수 있는 키가 아닙니다.
@@ -115,6 +123,7 @@
   let activeFilter = 'all';
   let loadingFiles = false;
   let sourceInfo = null; // 주소로 가져온 경우 { type: 'github' | 'site', label }
+  let consentItemsEdited = false;
 
   function make(tag, className, value) {
     const el = document.createElement(tag);
@@ -173,6 +182,7 @@
     box.ai.disabled = true;
     box.aiSection.hidden = true;
     box.extraCopy.disabled = true;
+    box.consentSection.hidden = true;
   }
 
   async function receiveFiles(selected) {
@@ -180,6 +190,7 @@
     loadingFiles = true;
     demo = null;
     sourceInfo = null;
+    box.consentSection.hidden = true;
     syncInputs();
     let loaded = 0;
     let skipped = 0;
@@ -326,6 +337,49 @@
     showDelta();
     showFindings();
     showExtra();
+    resetConsent();
+  }
+
+  function resetConsent() {
+    for (const field of Object.values(consentFields)) field.value = '';
+    consentItemsEdited = false;
+    box.consentDetails.open = false;
+    box.consentSection.hidden = false;
+    showConsentEvidence();
+  }
+
+  function showConsentEvidence() {
+    const aiFindings = lastAi?.scan === lastScan ? lastAi.findings : [];
+    const evidence = consent.collectionEvidence([...lastScan.summary.findings, ...aiFindings]);
+    box.consentEvidence.replaceChildren(...evidence.map(({ label, locations }) => {
+      const row = make('li');
+      row.append(make('strong', '', label));
+      for (const { path, lines } of locations) row.append(make('code', '', `${path}:${lines.join(', ')}`));
+      return row;
+    }));
+    box.consentEvidence.hidden = evidence.length === 0;
+    box.consentEmpty.hidden = evidence.length > 0;
+    if (!consentItemsEdited) consentFields.items.value = evidence.map(({ label }) => label).join('\n');
+    showConsentPreview();
+  }
+
+  function showConsentPreview() {
+    const details = Object.fromEntries(Object.entries(consentFields).map(([key, input]) => [key, input.value]));
+    box.consentPreview.value = consent.makeDraft(details);
+    box.consentStatus.textContent = '';
+  }
+
+  async function copyConsent() {
+    const scan = lastScan;
+    try {
+      await navigator.clipboard.writeText(box.consentPreview.value);
+      if (scan === lastScan && !box.consentSection.hidden) box.consentStatus.textContent = '동의 문구 초안을 복사했습니다.';
+    } catch {
+      if (scan !== lastScan || box.consentSection.hidden) return;
+      box.consentPreview.focus();
+      box.consentPreview.select();
+      box.consentStatus.textContent = '선택한 미리보기를 Ctrl+C 또는 ⌘C로 복사하세요.';
+    }
   }
 
   // 추가 점검(유료 기능 · 데모 무료): 비밀 키 노출과 로그인 없이 고객 정보 조회.
@@ -404,6 +458,7 @@
     files.clear();
     for (const file of list) files.set(file.path, { ...file, bytes: encoder.encode(file.content).length });
     sourceInfo = info;
+    box.consentSection.hidden = true;
     syncInputs();
     box.sourceStatus.textContent = message;
     run();
@@ -655,6 +710,7 @@
       if (!response.ok || !data || !Array.isArray(data.findings)) throw new Error((data && data.error) || 'AI 심층 점검에 실패했습니다. 잠시 후 다시 시도하세요.');
       if (scan !== lastScan) return;
       lastAi = { scan, kind: scan.kind, label: scan.label, paths: selected.map(file => file.path), findings: data.findings, picked: [] };
+      if (!box.consentSection.hidden) showConsentEvidence();
       picked.clear();
       const ruleKeys = new Set(scan.summary.findings.map(item => `${item.kind}|${item.path}|${item.line}`));
       const onlyAi = data.findings.filter(item => !ruleKeys.has(`${item.kind}|${item.path}|${item.line}`)).length;
@@ -885,6 +941,13 @@
   box.copy.addEventListener('click', () => {
     if (lastScan) void copyPrompt(privacy.promptFor(lastScan.summary.findings), box.action);
   });
+  for (const field of Object.values(consentFields)) {
+    field.addEventListener('input', () => {
+      if (field === consentFields.items) consentItemsEdited = true;
+      showConsentPreview();
+    });
+  }
+  box.consentCopy.addEventListener('click', () => { void copyConsent(); });
   get('close-prompt').addEventListener('click', () => box.dialog.close());
   syncInputs();
 })();

@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="styles.css">
   <script defer src="privacy.js"></script>
   <script defer src="extra.js"></script>
+  <script defer src="consent.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -212,6 +213,49 @@
             <button id="copy-all" class="button button-primary" type="button">수정 프롬프트 복사</button>
           </div>
           <div id="action-status" class="inline-notice" role="status"></div>
+          <section id="consent-section" class="finding-section consent-section" aria-labelledby="consent-heading" hidden>
+            <div class="section-heading">
+              <h3 id="consent-heading">개인정보 수집·이용 동의서 초안 <span class="paid-badge">유료 기능 · 데모 무료</span></h3>
+              <p>점검에서 찾은 수집 항목과 코드 근거를 가져옵니다. 실제 운영에서 확인한 내용으로 초안을 채우세요.</p>
+            </div>
+            <details id="consent-details" class="consent-details">
+              <summary>동의서 초안 열기</summary>
+              <div class="consent-fields">
+                <div>
+                  <label for="consent-items">수집 항목</label>
+                  <textarea id="consent-items" rows="3" placeholder="확인 필요" aria-describedby="consent-items-note"></textarea>
+                  <p id="consent-items-note">실제로 수집하는 항목을 한 줄에 하나씩 적으세요.</p>
+                </div>
+                <div class="consent-evidence">
+                  <h4>수집 단서의 코드 근거</h4>
+                  <ul id="consent-evidence-list" hidden></ul>
+                  <p id="consent-evidence-empty">이 점검에서 수집 단서를 찾지 못했습니다. 실제 수집 항목을 직접 확인하세요.</p>
+                </div>
+                <div>
+                  <label for="consent-purpose">수집·이용 목적</label>
+                  <input id="consent-purpose" type="text" placeholder="확인 필요" autocomplete="off">
+                </div>
+                <div>
+                  <label for="consent-retention">보유 및 이용 기간</label>
+                  <input id="consent-retention" type="text" placeholder="확인 필요" autocomplete="off">
+                </div>
+                <div>
+                  <label for="consent-refusal">동의 거부 시 불이익</label>
+                  <input id="consent-refusal" type="text" placeholder="확인 필요" autocomplete="off">
+                  <p>불이익이 없다면 ‘없음’으로 적으세요.</p>
+                </div>
+                <div>
+                  <label for="consent-preview">안내 문구 미리보기</label>
+                  <textarea id="consent-preview" rows="9" readonly></textarea>
+                </div>
+              </div>
+              <div class="consent-actions">
+                <button id="consent-copy" class="button button-outline" type="button">동의 문구 복사</button>
+                <p id="consent-copy-status" class="inline-notice" role="status"></p>
+              </div>
+              <p class="consent-reference">공개 전에 ‘확인 필요’ 항목을 검토하세요. 코드 근거는 내부 검토용입니다. <a href="https://www.law.go.kr/LSW/lsLinkCommonInfo.do?lsJoLnkSeq=1029334879">개인정보 보호법 제15조</a></p>
+            </details>
+          </section>
           <div id="finding-section" class="finding-section">
             <h3>확인할 항목</h3>
             <div id="filters" class="filters" aria-label="확인할 항목 필터"></div>

@@ -311,6 +311,23 @@ dialog .button { margin-top: 11px; }
 .extra-section h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .paid-badge { padding: 2px 7px; border: 1px solid var(--amber); color: var(--amber); background: var(--amber-dark); font-size: .78rem; font-weight: 750; letter-spacing: 0; }
 .free-note { color: var(--teal); }
+.consent-section { padding-top: 17px; border-top: 1px solid var(--ink); }
+.consent-section h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.consent-details { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--line); background: var(--raised); }
+.consent-details > summary { cursor: pointer; font-weight: 750; }
+.consent-fields { display: grid; gap: 12px; margin-top: 12px; }
+.consent-fields label { display: block; margin-bottom: 4px; font-size: .9rem; font-weight: 750; }
+.consent-fields input, .consent-fields textarea { width: 100%; padding: 7px 9px; border: 1px solid #8d94a3; background: var(--surface); color: var(--ink); font: inherit; font-size: .9rem; }
+.consent-fields textarea { min-height: 70px; }
+.consent-fields input::placeholder, .consent-fields textarea::placeholder { color: var(--amber); opacity: 1; }
+.consent-fields p, .consent-reference { margin-top: 4px; color: var(--muted); font-size: .83rem; }
+.consent-evidence { padding: 8px 10px; border: 1px solid var(--line); background: var(--surface); }
+.consent-evidence h4 { font-size: .9rem; }
+.consent-evidence ul { margin: 4px 0 0; padding-inline-start: 16px; font-size: .85rem; }
+.consent-evidence li + li { margin-top: 5px; }
+.consent-evidence code { display: block; color: var(--muted); font-family: var(--mono); overflow-wrap: anywhere; }
+.consent-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 6px; }
+.consent-reference a { color: var(--accent); }
 .extra-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .extra-stats .stat { color: #8a1f1f; background: #f9e7e5; border-top-color: #b46a64; }
 .extra-stats .stat[data-zero="true"] { color: var(--teal); background: var(--teal-dark); border-top-color: #548c83; }

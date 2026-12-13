@@ -41,6 +41,12 @@
 - 경로 단서는 미들웨어처럼 코드 밖 보호를 모르기 때문에 ‘확인 필요’로, 키·RLS·Firebase 규칙은 ‘확실’로 표시합니다. 배포 서버에 실제 요청을 보내 확인하지는 않습니다.
 - 측정: 정답을 먼저 정한 가상 사례 35개에서 20/20을 찾았고 잘못 잡은 단서는 0개였습니다. 실제 공개 프로젝트 3개 원본에서 잘못 잡은 단서는 0개였습니다. 같은 3개에서 로그인 확인·RLS만 지운 사본에서는 9곳을 찾았습니다. 자세히: [docs/examples/extra/RESULTS.md](docs/examples/extra/RESULTS.md)
 
+## 개인정보 수집·이용 동의서 초안
+
+유료 기능이며 학술제 데모에서는 무료로 쓸 수 있습니다. 가상 일기 앱이나 내 코드를 점검한 뒤 결과에서 **동의서 초안 열기**를 누르세요. 규칙 점검과 같은 입력에서 실행한 AI 심층 점검의 수집 단서로 항목을 채우고, 파일과 줄 번호를 검토용으로 보여 줍니다.
+
+수집 항목을 직접 보완하고, 실제 수집·이용 목적, 보유 및 이용 기간, 동의 거부 시 불이익을 입력합니다. 비어 있는 값은 **확인 필요**로 표시됩니다. 안내 문구를 복사할 때 코드 근거는 포함되지 않습니다. 초안 입력과 미리보기는 현재 브라우저 탭에서만 처리합니다.
+
 ## 두 가지 점검
 
 | | 규칙 점검 (기본) | AI 심층 점검 (선택) |
@@ -117,7 +123,7 @@ python -m http.server 8000 --directory dist   # http://localhost:8000
 Node.js 20 이상에서 저장소 루트부터 실행합니다.
 
 ```sh
-node --test privacy.test.cjs ai-check.test.cjs extra.test.cjs fetch-site.test.cjs   # 38개: 규칙 분석 9 + AI 응답 검증 15 + 추가 점검 10 + 사이트 가져오기 4
+node --test privacy.test.cjs ai-check.test.cjs extra.test.cjs fetch-site.test.cjs consent.test.cjs   # 42개: 규칙 분석 9 + AI 응답 검증 15 + 추가 점검 10 + 사이트 가져오기 4 + 동의서 초안 4
 npm ci --prefix mcp && npm test --prefix mcp     # 2개: MCP 연결과 비교
 ```
 
