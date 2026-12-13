@@ -1,0 +1,11 @@
+{
+  "name": "chulsi-jeongeom",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test *.test.cjs && npm test --prefix mcp"
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0"
+  }
+}

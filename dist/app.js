@@ -174,7 +174,9 @@
 
   function invalidate() {
     if (!lastScan) return;
+    lastScan = null;
     box.summary.textContent = '입력이 바뀌었습니다. 점검 버튼을 눌러 결과를 갱신하세요.';
+    box.action.textContent = '';
     box.keep.disabled = true;
     box.copy.disabled = true;
     box.save.disabled = true;
@@ -190,7 +192,7 @@
     loadingFiles = true;
     demo = null;
     sourceInfo = null;
-    box.consentSection.hidden = true;
+    invalidate();
     syncInputs();
     let loaded = 0;
     let skipped = 0;
@@ -478,6 +480,7 @@
 
   // GitHub 공개 저장소: 브라우저가 GitHub에서 직접 받습니다(출시전검 서버를 거치지 않음).
   async function importRepo() {
+    if (loadingFiles) return;
     const match = /^(?:https?:\/\/)?(?:www\.)?github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:\/tree\/([^/\s]+)(?:\/([^\s]*?))?)?\/?$/i.exec(box.repoUrl.value.trim());
     if (!match) {
       box.sourceStatus.textContent = 'https://github.com/소유자/저장소 형식의 공개 저장소 주소를 넣어 주세요.';
@@ -525,6 +528,7 @@
         }
       });
       const list = loaded.filter(Boolean);
+      if (!list.length) throw new Error('GitHub에서 점검할 파일을 받지 못했습니다. 연결을 확인한 뒤 다시 시도하세요.');
       const failed = picked.length - list.length;
       const notes = [skipped && `개수·크기 제한으로 ${skipped}개 제외`, failed && `받지 못한 파일 ${failed}개`, tree.truncated && '저장소가 커서 목록 일부만 받음'].filter(Boolean);
       loadingFiles = false;
@@ -540,6 +544,7 @@
 
   // 배포된 사이트(유료 기능 · 데모 무료): 다른 사이트 파일은 브라우저가 직접 못 읽어 서버 함수가 일반 방문처럼 가져옵니다.
   async function importSite() {
+    if (loadingFiles) return;
     const url = box.siteUrl.value.trim();
     if (!url) {
       box.sourceStatus.textContent = '점검할 사이트 주소를 넣어 주세요.';
@@ -552,6 +557,7 @@
       const response = await fetch('/api/fetch-site', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || '사이트를 가져오지 못했습니다.');
+      if (!Array.isArray(data.files) || !data.files.length) throw new Error('사이트에서 점검할 파일을 받지 못했습니다.');
       const skip = data.skipped || {};
       const notes = [skip.otherSite && `다른 사이트 스크립트 ${skip.otherSite}개 건너뜀`, skip.tooLarge && `너무 큰 파일 ${skip.tooLarge}개 제외`,
         skip.failed && `받지 못한 파일 ${skip.failed}개`, skip.overLimit && `개수 제한으로 ${skip.overLimit}개 제외`].filter(Boolean);
@@ -607,8 +613,9 @@
   }
 
   async function saveRecord() {
-    if (!lastScan) return;
-    const { counts } = lastScan.summary;
+    const scan = lastScan;
+    if (!scan) return;
+    const { counts } = scan.summary;
     const record = {
       checked_on: localDate(),
       collection_count: counts.collection,
@@ -617,7 +624,7 @@
       review_count: counts.review,
     };
     // 같은 점검에서 AI 심층 점검을 했다면 AI가 찾은 단계별 개수만 함께 남깁니다.
-    const ai = lastAi && lastAi.scan === lastScan ? lastAi.findings : null;
+    const ai = lastAi?.scan === scan ? lastAi.findings : null;
     if (ai) {
       for (const kind of FLOW) record[`ai_${kind}_count`] = ai.filter(item => item.kind === kind).length;
     }
@@ -630,11 +637,11 @@
         body: JSON.stringify(record),
       });
       if (!response.ok) throw new Error(String(response.status));
-      box.action.textContent = `점검 기록을 저장했습니다. (${record.checked_on} · 단서 ${lastScan.summary.findings.length}개${ai ? ` · AI 단서 ${ai.length}개` : ''})`;
+      if (scan === lastScan) box.action.textContent = `점검 기록을 저장했습니다. (${record.checked_on} · 단서 ${scan.summary.findings.length}개${ai ? ` · AI 단서 ${ai.length}개` : ''})`;
     } catch {
-      box.action.textContent = '점검 기록을 저장하지 못했습니다. 잠시 후 다시 시도하세요.';
+      if (scan === lastScan) box.action.textContent = '점검 기록을 저장하지 못했습니다. 잠시 후 다시 시도하세요.';
     } finally {
-      box.record.disabled = false;
+      if (scan === lastScan) box.record.disabled = false;
     }
   }
 

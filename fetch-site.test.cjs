@@ -71,3 +71,17 @@ test('same-site rule accepts www and subdomains only', () => {
   assert.equal(sameSite('other.example', 'shop.example'), false);
   assert.equal(sameSite('evilshop.example', 'shop.example'), false);
 });
+
+test('duplicate script links are fetched once and HTML fallback responses are skipped', async () => {
+  const net = fakeNet({
+    'https://shop.example/': { type: 'text/html', body: '<script src="/app.js"></script><script src="/app.js#again"></script><script src="/missing.js"></script>' },
+    'https://shop.example/app.js': { body: 'const ready = true;' },
+    'https://shop.example/missing.js': { type: 'text/html', body: '<h1>Not found</h1>' },
+  });
+  const result = await collectSite('shop.example', net);
+  assert.deepEqual(net.requested.map(request => request.url), [
+    'https://shop.example/', 'https://shop.example/app.js', 'https://shop.example/missing.js',
+  ]);
+  assert.deepEqual(result.files.map(file => file.path), ['shop.example/index.html', 'shop.example/app.js']);
+  assert.equal(result.skipped.failed, 1);
+});

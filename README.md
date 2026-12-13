@@ -123,9 +123,19 @@ python -m http.server 8000 --directory dist   # http://localhost:8000
 Node.js 20 이상에서 저장소 루트부터 실행합니다.
 
 ```sh
-node --test privacy.test.cjs ai-check.test.cjs extra.test.cjs fetch-site.test.cjs consent.test.cjs   # 42개: 규칙 분석 9 + AI 응답 검증 15 + 추가 점검 10 + 사이트 가져오기 4 + 동의서 초안 4
-npm ci --prefix mcp && npm test --prefix mcp     # 2개: MCP 연결과 비교
+npm ci
+npm ci --prefix mcp
+npm test
 ```
+
+| 범위 | 테스트 수 | 확인하는 내용 |
+| --- | ---: | --- |
+| 규칙 점검·AI 응답·추가 점검·사이트 가져오기 | 39 | 분석 근거와 비교, AI 응답 검증과 재시도, 정적 추가 점검, 공개 스크립트 수집 범위 |
+| 동의서 초안 | 4 | 수집 단서와 파일·줄 번호, 중복 제거, 확인이 필요한 값, 운영자 입력 반영 |
+| 웹앱 사용자 흐름 | 12 | 파일·붙여넣기·가져오기, 시연 전후, AI 동의·실패·늦은 응답, 기록·리포트·복사, 동의서 편집 |
+| 로컬 MCP | 3 | 테스트용 작업 폴더를 점검·재점검하고, 비교 기준이 세션마다 독립적인지 확인 |
+
+웹앱 통합 테스트는 실제 HTML과 JavaScript를 jsdom 환경에서 실행합니다. GitHub, 사이트 가져오기, AI, Supabase 응답을 모의하여 성공·실패 흐름을 검증합니다. 테스트에서 외부 API를 호출하거나 공개 DB에 기록을 남기지 않습니다.
 
 ## 로컬 MCP
 

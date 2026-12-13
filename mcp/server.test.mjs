@@ -68,3 +68,17 @@ test('MCP rescans the original folder after editing it and rejects an outside pa
   assert.equal(delta.changes.unchanged_count, 6);
   assert.equal(delta.changes.absent.length, 2);
 });
+
+test('MCP comparison accepts only a baseline created in its current session', async t => {
+  const first = await connect(t, demo);
+  const second = await connect(t, demo);
+  const scanned = await first.callTool({ name: 'scan_privacy', arguments: { path: 'before' } });
+  assert.ok(!scanned.isError);
+  const baseline_id = scanned.structuredContent.baseline_id;
+  const args = { baseline_id, path: 'after' };
+  const rejected = await second.callTool({ name: 'compare_privacy', arguments: args });
+  assert.equal(rejected.isError, true);
+  const accepted = await first.callTool({ name: 'compare_privacy', arguments: args });
+  assert.ok(!accepted.isError);
+  assert.equal(accepted.structuredContent.after.total_findings, 6);
+});
