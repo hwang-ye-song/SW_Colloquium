@@ -3,7 +3,7 @@
 제1회 소프트웨어융합대학 학술제 프로젝트입니다. 웹앱을 출시하기 전에 **내 코드가 어떤 개인정보를 받고(수집), 어디에 남기고(저장), 어디로 보내는지(외부 전송)** 를 파일과 줄 번호로 보여 줍니다. 결과에서 수정 프롬프트를 만들고, 고친 코드를 다시 점검해 무엇이 달라졌는지 비교합니다.
 
 - **공개 웹앱**: https://chulsi-jeongeom.vercel.app/ (로그인 없이 열립니다) · [이전 공개판](https://chulsi-jeongeom.supertoad1024.chatgpt.site/)
-- [학술제 결과물 PDF](artifacts/출시전검_학술제_결과물.pdf) (7쪽)
+- [학술제 결과물 PDF](artifacts/출시전검_학술제_결과물.pdf) (8쪽) · [30초 시연 영상](artifacts/출시전검_30초_시연.mp4)
 - [개발 기록과 검증 결과](docs/개발기록.md) · [학술제 노션 원고](docs/노션_원고.md)
 - 화면: [데스크톱](docs/screenshots/desktop.png) · [모바일](docs/screenshots/mobile.png) · [AI 심층 점검 결과](docs/screenshots/ai-check.png) · [AI 단서 재점검 비교](docs/screenshots/ai-compare.png) · [추가 점검(유료 기능)](docs/screenshots/extra-checks.png)
 
@@ -44,6 +44,8 @@
 ## 개인정보 수집·이용 동의서 초안
 
 유료 기능이며 학술제 데모에서는 무료로 쓸 수 있습니다. 가상 일기 앱이나 내 코드를 점검한 뒤 결과에서 **동의서 초안 열기**를 누르세요. 규칙 점검과 같은 입력에서 실행한 AI 심층 점검의 수집 단서로 항목을 채우고, 파일과 줄 번호를 검토용으로 보여 줍니다.
+
+자체 초안 템플릿은 동의를 받을 때 안내할 항목을 정한 [개인정보 보호법 제15조 제2항](https://www.law.go.kr/LSW/lsLinkCommonInfo.do?lsJoLnkSeq=1029334879)을 바탕으로 구성했습니다. 국가법령정보센터가 공개한 [동의서 사례](https://www.law.go.kr/LSW/flDownload.do?flSeq=144642827#page=1)의 일반 수집·이용 항목과 대조했습니다.
 
 수집 항목을 직접 보완하고, 실제 수집·이용 목적, 보유 및 이용 기간, 동의 거부 시 불이익을 입력합니다. 비어 있는 값은 **확인 필요**로 표시됩니다. 안내 문구를 복사할 때 코드 근거는 포함되지 않습니다. 초안 입력과 미리보기는 현재 브라우저 탭에서만 처리합니다.
 
