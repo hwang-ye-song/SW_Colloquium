@@ -30,10 +30,14 @@
   const HTML_INPUT = /<(?:input|textarea|select)\b[\s\S]{0,750}?>/gi;
   const DATA_GET = /\b[\w.]*?(?:formData|form|searchParams)\s*\.\s*get\s*\(\s*["']([\w-]+)["']\s*\)/gi;
   const BODY_FIELD = /\b(?:req|request|ctx)\s*\.\s*body\s*(?:\?\.|\.)\s*([\w-]+)\b/gi;
-  const BODY_DESTRUCTURE = /\{([^{}\n]{1,350})\}\s*=\s*(?:await\s+)?(?:\w+\.)?(?:request|req|ctx)\.(?:body\b|json\s*\()/gi;
+  const BODY_DESTRUCTURE = /\{([^{}]{1,350})\}\s*=\s*(?:await\s+)?(?:\w+\.)?(?:request|req|ctx)\.(?:body\b|json\s*\()/gi;
   const STORE_CALL = /(?:\b(?:localStorage|sessionStorage)\s*\.\s*setItem\s*\(|\.(?:insert|insertOne|insertMany|upsert|updateOne)\s*\(|\b(?:setDoc|addDoc|updateDoc)\s*\(|\b(?:prisma|db)\.[\w.]+\.(?:create|createMany|update)\s*\()/gi;
   const SQL_FIELD = /^\s*["`]?([a-z_][a-z_0-9]*)["`]?\s+(?:VARCHAR|TEXT|STRING|CHAR|DATE|TIMESTAMP|INT|UUID)\b/gim;
-  const URL_CALL = /\b(?:fetch|axios(?:\.(?:post|get|put|patch|request))?|requests\.(?:post|put|patch|get))\s*\(\s*["'`](https?:\/\/[^"'`\s]+)["'`]/gi;
+  const URL_CALL = /\b(?:fetch|axios(?:\.(?:post|get|put|patch|request))?|requests\.(?:post|put|patch|get))\s*\(\s*(?:["'`](?<literal>https?:\/\/[^"'`\s]+)["'`]|(?<ref>[a-z_]\w*))\s*(?=[,)])/;
+  const URL_CONST = /\bconst\s+(?<name>[a-z_]\w*)\s*=\s*(?<quote>["'`])(?<url>https?:\/\/[^"'`\s\\{}]+)\k<quote>(?=[ \t]*(?:;|$))(?!\s*\+)/;
+  const STRING_OR_COMMENT = /\/\/[^\n]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`/;
+  const REQUEST_TOKENS = new RegExp([URL_CALL, URL_CONST, STRING_OR_COMMENT, /[{}]|[a-z_$][\w$]*/]
+    .map(pattern => pattern.source).join('|'), 'gim');
   const SDK_CALL = /\b(?:openai|anthropic|genAI|gemini)\s*\.\s*(?:[A-Za-z_][\w]*\s*\.\s*){0,3}(?:create|generateContent|invoke)\s*\(|\bmodel\s*\.\s*generateContent\s*\(/gi;
 
   function normalizeField(value) {
@@ -115,7 +119,11 @@
       }
     }
     for (const match of source.matchAll(BODY_DESTRUCTURE)) {
-      for (const id of fieldIds(match[1])) add('collection', id, match.index, '요청 입력');
+      for (const field of match[1].matchAll(/(?:^|,)\s*([a-z_]\w*)/gi)) {
+        const id = normalizeField(field[1]);
+        const offset = field.index + field[0].indexOf(field[1]);
+        if (id) add('collection', id, match.index + 1 + offset, '요청 입력');
+      }
     }
   }
 
@@ -132,10 +140,20 @@
   }
 
   function readTransfers(source, add) {
-    for (const match of source.matchAll(URL_CALL)) {
+    // 같은 블록에서 먼저 선언한 상수만 사용한다. 별도 참조나 매개변수가 있으면 추정하지 않는다.
+    const scopes = [new Map()];
+    for (const match of source.matchAll(REQUEST_TOKENS)) {
+      const { name, url, literal, ref } = match.groups;
+      const scope = scopes.at(-1);
+      if (match[0] === '{') { scopes.push(new Map()); continue; }
+      if (match[0] === '}') { if (scopes.length > 1) scopes.pop(); continue; }
+      if (name) { scope.set(name, scope.has(name) ? null : url); continue; }
+      if (!literal && !ref) { scope.delete(match[0]); continue; }
+      const target = literal || scope.get(ref);
+      if (!target || /^https?:\/\/[^/?#]*\$\{/i.test(target)) continue;
       let hostname;
-      try { hostname = new URL(match[1]).hostname; } catch { continue; }
-      const ids = fieldIds(callText(source, match.index).replace(match[1], ''));
+      try { hostname = new URL(target).hostname; } catch { continue; }
+      const ids = fieldIds(callText(source, match.index).replace(literal || ref, ''));
       for (const id of ids.size ? ids : ['unknown']) add('transfer', id, match.index, hostname);
     }
     for (const match of source.matchAll(SDK_CALL)) {
