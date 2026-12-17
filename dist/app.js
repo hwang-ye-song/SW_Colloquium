@@ -175,6 +175,9 @@
   function invalidate() {
     if (!lastScan) return;
     lastScan = null;
+    box.empty.hidden = false;
+    box.report.hidden = true;
+    box.save.hidden = true;
     box.summary.textContent = '입력이 바뀌었습니다. 점검 버튼을 눌러 결과를 갱신하세요.';
     box.action.textContent = '';
     box.keep.disabled = true;
@@ -187,11 +190,13 @@
     box.consentSection.hidden = true;
   }
 
-  async function receiveFiles(selected) {
+  async function receiveFiles(selected, { fromFolder = false } = {}) {
     if (loadingFiles) return;
     loadingFiles = true;
     demo = null;
     sourceInfo = null;
+    // 폴더는 현재 파일 목록 전체를 대체한다. 삭제된 파일은 용량 계산과 재점검에서 모두 빠진다.
+    if (fromFolder) files.clear();
     invalidate();
     syncInputs();
     let loaded = 0;
@@ -222,8 +227,16 @@
       }
     } finally {
       loadingFiles = false;
-      const ignored = skipped ? ` · 형식 또는 크기 제한으로 ${skipped}개 제외` : '';
-      box.sourceStatus.textContent = `소스 파일 ${loaded}개를 준비했습니다${ignored}.`;
+      const ignored = skipped ? ` ${skipped}개 제외(지원 형식·용량·개수 제한 또는 읽기 오류).` : '';
+      if (fromFolder) {
+        const pasted = Boolean(box.source.value.trim());
+        const message = loaded
+          ? `선택한 폴더의 소스 파일 ${loaded}개로 목록을 갱신했습니다.${pasted ? ' 붙여넣은 코드도 함께 점검합니다.' : ''}`
+          : `선택한 폴더에 점검할 소스 파일이 없습니다. 이전 파일 목록을 비웠습니다. ${pasted ? '붙여넣은 코드만 점검합니다.' : '다른 폴더나 파일을 선택하세요.'}`;
+        box.sourceStatus.textContent = message + ignored;
+      } else {
+        box.sourceStatus.textContent = `소스 파일 ${loaded}개를 준비했습니다.${ignored}`;
+      }
       invalidate();
       syncInputs();
     }
@@ -312,16 +325,28 @@
     );
     box.delta.replaceChildren(counts);
     const list = make('ul', 'delta-list');
+    if (baseline.paths) {
+      const currentPaths = new Set(lastScan.paths);
+      const missing = baseline.paths.filter(path => !currentPaths.has(path));
+      if (missing.length) {
+        const names = missing.slice(0, 3).join(', ') + (missing.length > 3 ? ` 외 ${missing.length - 3}개` : '');
+        list.append(make('li', '', `이번 점검에서 빠진 파일: ${names}. 파일이 빠져 단서가 줄었을 수 있습니다.`));
+      }
+    }
+    if (delta.absent.some(item => item.kind === 'review') && lastScan.summary.policyFiles) {
+      list.append(make('li', '', '파일 이름이나 경로에서 개인정보 안내 문서를 찾았습니다. 문서 내용은 확인하지 않았습니다.'));
+    }
     for (const [label, items] of [['추가', delta.added], ['이번에 안 보임', delta.absent]]) {
       for (const item of items.slice(0, 4)) {
-        list.append(make('li', '', `${label} · ${stageLabel[item.kind]} · ${item.label} · ${renderedLocation(item) || item.destination}`));
+        const location = renderedLocation(item);
+        list.append(make('li', '', [label, stageLabel[item.kind], item.label, location].filter(Boolean).join(' · ')));
       }
       if (items.length > 4) list.append(make('li', '', `외 ${items.length - 4}개는 저장한 리포트에서 볼 수 있습니다.`));
     }
     box.deltaDetail.replaceChildren(...(list.childElementCount ? [list] : []));
   }
 
-  function renderResult() {
+  function renderResult(keepDraft) {
     const summary = lastScan.summary;
     box.empty.hidden = true;
     box.report.hidden = false;
@@ -339,13 +364,11 @@
     showDelta();
     showFindings();
     showExtra();
-    resetConsent();
-  }
-
-  function resetConsent() {
-    for (const field of Object.values(consentFields)) field.value = '';
-    consentItemsEdited = false;
-    box.consentDetails.open = false;
+    if (!keepDraft) {
+      for (const field of Object.values(consentFields)) field.value = '';
+      consentItemsEdited = false;
+      box.consentDetails.open = false;
+    }
     box.consentSection.hidden = false;
     showConsentEvidence();
   }
@@ -373,11 +396,16 @@
 
   async function copyConsent() {
     const scan = lastScan;
+    const preview = box.consentPreview.value;
+    const missing = Object.values(consentFields).filter(field => !field.value.trim()).length;
     try {
-      await navigator.clipboard.writeText(box.consentPreview.value);
-      if (scan === lastScan && !box.consentSection.hidden) box.consentStatus.textContent = '동의 문구 초안을 복사했습니다.';
+      await navigator.clipboard.writeText(preview);
+      if (scan !== lastScan || box.consentSection.hidden || preview !== box.consentPreview.value) return;
+      box.consentStatus.textContent = missing
+        ? `초안을 복사했습니다. 확인이 필요한 항목이 ${missing}개 남았습니다.`
+        : '초안을 복사했습니다.';
     } catch {
-      if (scan !== lastScan || box.consentSection.hidden) return;
+      if (scan !== lastScan || box.consentSection.hidden || preview !== box.consentPreview.value) return;
       box.consentPreview.focus();
       box.consentPreview.select();
       box.consentStatus.textContent = '선택한 미리보기를 Ctrl+C 또는 ⌘C로 복사하세요.';
@@ -440,9 +468,12 @@
     if (!selected.length) return;
     const label = demo ? demoLabels[demo] : sourceInfo ? sourceInfo.label : '내 프로젝트';
     const siteOnly = !demo && sourceInfo && sourceInfo.type === 'site' && selected.every(file => file.delivery === 'browser');
-    lastScan = { label, kind: demo ? demoKind(demo) : 'own', summary: privacy.analyze(selected), extra: extra.analyzeExtra(selected, { site: siteOnly }) };
+    // 입력 변경과 새 가져오기는 invalidate()로 구분하고, 예시는 버전까지 비교합니다.
+    const keepDraft = lastScan?.label === label;
+    lastScan = { label, kind: demo ? demoKind(demo) : 'own', paths: selected.map(file => file.path),
+      summary: privacy.analyze(selected), extra: extra.analyzeExtra(selected, { site: siteOnly }) };
     activeFilter = 'all';
-    renderResult();
+    renderResult(keepDraft);
   }
 
   function sample(version, includeBaseline = false) {
@@ -456,6 +487,7 @@
 
   // ---- 주소로 가져오기 ----
   function importFiles(list, info, message) {
+    invalidate();
     demo = null;
     files.clear();
     for (const file of list) files.set(file.path, { ...file, bytes: encoder.encode(file.content).length });
@@ -583,7 +615,10 @@
       fileCount: lastScan.summary.fileCount,
       evidence: lastScan.summary.findings.map(({ key, ...item }) => item),
       comparison: baseline ? privacy.compare(baseline.summary, lastScan.summary) : undefined,
-      aiFindings: lastAi && lastAi.scan === lastScan ? lastAi.findings : undefined,
+      // 인용문뿐 아니라 AI 설명에도 원문이 들어갈 수 있어 위치와 분류만 내보냅니다.
+      aiFindings: lastAi?.scan === lastScan
+        ? lastAi.findings.map(({ kind, item, path, line, destination, confidence }) => ({ kind, item, path, line, destination, confidence }))
+        : undefined,
       extraChecks: {
         plan: '유료 기능(로그인 사용자 전용) · 데모에서는 무료',
         counts: lastScan.extra.counts,
@@ -663,7 +698,14 @@
     box.aiSelectAll.disabled = !lastAi || !lastAi.findings.length;
   }
 
-  function aiCard(item, ruleKeys) {
+  // 측정 스크립트와 같은 분류로 맞추고 규칙이 한 카드에 묶은 줄도 각각 대조합니다.
+  const ruleItemNames = { '비밀번호': '인증 정보', '항목 확인 필요': '기타', '계정 식별자': '기타' };
+  function evidenceKey(finding, line = finding.line) {
+    const item = finding.item ?? ruleItemNames[finding.label] ?? finding.label;
+    return JSON.stringify([finding.kind, item, finding.path, line]);
+  }
+
+  function aiCard(item, onlyAi) {
     const card = make('article', 'finding ai-finding');
     const pick = make('label', 'pick');
     const check = make('input');
@@ -680,7 +722,7 @@
     const title = make('h4');
     title.append(make('span', 'tag', stageLabel[item.kind]), make('span', '', item.item));
     title.append(make('span', `tag tag-${item.confidence}`, confidenceLabel[item.confidence]));
-    if (!ruleKeys.has(`${item.kind}|${item.path}|${item.line}`)) title.append(make('span', 'tag tag-new', 'AI만 찾음'));
+    if (onlyAi) title.append(make('span', 'tag tag-new', 'AI만 찾음'));
     card.append(title);
     card.append(make('p', 'location', [`${item.path}:${item.line}`, item.destination].filter(Boolean).join(' · ')));
     card.append(make('code', 'quote', item.quote));
@@ -719,9 +761,9 @@
       lastAi = { scan, kind: scan.kind, label: scan.label, paths: selected.map(file => file.path), findings: data.findings, picked: [] };
       if (!box.consentSection.hidden) showConsentEvidence();
       picked.clear();
-      const ruleKeys = new Set(scan.summary.findings.map(item => `${item.kind}|${item.path}|${item.line}`));
-      const onlyAi = data.findings.filter(item => !ruleKeys.has(`${item.kind}|${item.path}|${item.line}`)).length;
-      box.aiSummary.textContent = `AI 단서 ${data.findings.length}개 · 규칙 점검에 없던 단서 ${onlyAi}개${data.dropped ? ` · 근거를 확인하지 못해 제외 ${data.dropped}개` : ''}${data.effort === 'low' ? ' · 답이 길어 간단히 다시 분석함' : ''}`;
+      const ruleKeys = new Set(scan.summary.findings.flatMap(item => item.lines.map(line => evidenceKey(item, line))));
+      const onlyAi = new Set(data.findings.filter(item => !ruleKeys.has(evidenceKey(item))));
+      box.aiSummary.textContent = `AI 단서 ${data.findings.length}개 · 규칙 점검에 없던 단서 ${onlyAi.size}개${data.dropped ? ` · 근거를 확인하지 못해 제외 ${data.dropped}개` : ''}${data.effort === 'low' ? ' · 답이 길어 간단히 다시 분석함' : ''}`;
       box.aiStats.replaceChildren(...FLOW.map(kind => {
         const stat = make('div', 'stat');
         stat.dataset.kind = kind;
@@ -729,7 +771,7 @@
         return stat;
       }));
       box.aiFindings.replaceChildren(...(data.findings.length
-        ? data.findings.map(item => aiCard(item, ruleKeys))
+        ? data.findings.map(item => aiCard(item, onlyAi.has(item)))
         : [make('p', 'finding-empty', 'AI가 수집·저장·외부 전송 단서를 찾지 못했습니다.')]));
       showAiCompare();
       updateAiCopy();
@@ -770,7 +812,7 @@
     if (delta.addedFiles.length || delta.removedFiles.length) {
       parts.push(make('p', '', `파일 범위가 달라졌습니다.${delta.addedFiles.length ? ` 추가: ${delta.addedFiles.join(', ')}.` : ''}${delta.removedFiles.length ? ` 빠짐: ${delta.removedFiles.join(', ')}.` : ''}`));
     }
-    parts.push(make('p', '', 'AI 결과는 실행마다 조금 달라질 수 있습니다. 사라진 단서는 고친 코드에서 직접 확인하세요.'));
+    parts.push(make('p', '', '같은 코드에서도 AI가 찾는 단서 수는 달라질 수 있습니다. 선택한 단서와 실제로 수정한 코드를 함께 확인하세요.'));
     box.aiCompare.replaceChildren(...parts);
   }
 
@@ -869,7 +911,8 @@
     picker.addEventListener('change', () => {
       const received = Array.from(picker.files);
       picker.value = '';
-      if (received.length) void receiveFiles(received);
+      const fromFolder = picker === box.folder;
+      if (fromFolder || received.length) void receiveFiles(received, { fromFolder });
     });
   }
   box.drop.addEventListener('dragover', event => {

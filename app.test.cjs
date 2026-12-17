@@ -41,6 +41,11 @@ function createApp(t, options = {}) {
   }
 
   const get = id => document.getElementById(id);
+  const pick = (id, files) => {
+    const picker = get(id);
+    Object.defineProperty(picker, 'files', { configurable: true, value: files });
+    picker.dispatchEvent(new window.Event('change', { bubbles: true }));
+  };
   return {
     get, requests, copies, downloads,
     startDiary: () => document.querySelector('[data-start-example]').click(),
@@ -49,11 +54,8 @@ function createApp(t, options = {}) {
       get(id).dispatchEvent(new window.Event('input', { bubbles: true }));
     },
     pressEnter: id => get(id).dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true })),
-    pickFiles: (...files) => {
-      const picker = get('file-input');
-      Object.defineProperty(picker, 'files', { configurable: true, value: files });
-      picker.dispatchEvent(new window.Event('change', { bubbles: true }));
-    },
+    pickFiles: (...files) => pick('file-input', files),
+    pickFolder: (...files) => pick('folder-input', files),
   };
 }
 
@@ -102,6 +104,78 @@ test('파일 선택은 지원 파일을 표시하고 다시 고른 파일은 교
   assert.deepEqual(report.evidence.filter(item => item.kind === 'collection').map(item => item.label), ['전화번호']);
   assert.doesNotMatch(text, /<form>|<input|notes\.txt/);
   assert.equal(app.requests.length, 0);
+});
+
+function folderFile(path, content) {
+  return { name: path.split('/').at(-1), webkitRelativePath: path, size: Buffer.byteLength(content), text: async () => content };
+}
+
+test('폴더를 다시 고르면 삭제된 파일이 점검에서 빠지고 파일 선택은 목록에 추가한다', async t => {
+  const app = createApp(t);
+  const form = folderFile('src/form.html', simpleForm);
+  app.pickFolder(form, folderFile('src/removed.html', '<input name="email">'));
+  await onNextTurn();
+  app.get('scan').click();
+  app.get('keep-baseline').click();
+  assert.match(app.get('consent-items').value, /이메일/);
+
+  app.pickFolder(form);
+  await onNextTurn();
+  assert.doesNotMatch(app.get('file-list').textContent, /removed/);
+  app.get('scan').click();
+  assert.match(app.get('result-summary').textContent, /1개 파일/);
+  assert.equal(app.get('consent-items').value, '전화번호');
+  assert.match(app.get('delta-detail').textContent, /src\/removed\.html/);
+
+  app.pickFiles({ name: 'other.js', size: 2, text: async () => '42' });
+  await onNextTurn();
+  app.get('scan').click();
+  assert.match(app.get('result-summary').textContent, /2개 파일/);
+  assert.equal(app.requests.length, 0);
+});
+
+test('빈 폴더나 읽을 수 있는 소스가 없는 폴더를 고르면 이전 파일과 결과가 남지 않는다', async t => {
+  const app = createApp(t);
+  for (const selection of [[], [folderFile('src/.env', 'ignored'), folderFile('src/binary.js', '\0')]]) {
+    app.pickFolder(folderFile('src/form.html', simpleForm));
+    await onNextTurn();
+    app.get('scan').click();
+    app.pickFolder(...selection);
+    await onNextTurn();
+    assert.equal(app.get('file-list').childElementCount, 0);
+    assert.equal(app.get('scan').disabled, true);
+    assert.equal(app.get('save-report').disabled, true);
+    assert.equal(app.get('report').hidden, true);
+    assert.match(app.get('source-status').textContent, /폴더.*점검할.*파일이 없/);
+  }
+});
+
+test('폴더 파일을 모두 제외해도 붙여넣은 코드는 보존하고 점검 범위를 안내한다', async t => {
+  const app = createApp(t);
+  app.edit('source-code', simpleForm);
+  app.pickFolder(folderFile('src/mail.html', '<input name="email">'));
+  await onNextTurn();
+  app.pickFolder(folderFile('src/too-big.js', 'x'.repeat(256 * 1024 + 1)));
+  await onNextTurn();
+  assert.match(app.get('source-status').textContent, /붙여넣은 코드만/);
+  app.get('scan').click();
+  assert.equal(app.get('consent-items').value, '전화번호');
+  assert.match(app.get('result-summary').textContent, /1개 파일/);
+});
+
+test('폴더 교체 시 이전 용량을 비우고 새 폴더에만 총 용량과 개수 제한을 적용한다', async t => {
+  const app = createApp(t);
+  app.pickFolder(folderFile('old/form.html', simpleForm));
+  await onNextTurn();
+  const chunk = 'x'.repeat(256 * 1024);
+  app.pickFolder(...Array.from({ length: 13 }, (_, i) => folderFile(`src/${i}.js`, chunk)));
+  await onNextTurn();
+  assert.equal(app.get('file-list').childElementCount, 12);
+  assert.doesNotMatch(app.get('file-list').textContent, /old\/|src\/12\.js/);
+  app.pickFolder(...Array.from({ length: 121 }, (_, i) => folderFile(`next/${i}.js`, '1')));
+  await onNextTurn();
+  assert.equal(app.get('file-list').childElementCount, 120);
+  assert.doesNotMatch(app.get('file-list').textContent, /src\/|next\/120\.js/);
 });
 
 test('AI 전송을 취소하면 네트워크 요청이 발생하지 않는다', t => {
@@ -247,6 +321,74 @@ test('가상 쇼핑몰 추가 점검의 수정 프롬프트와 수정 후 화면
   assert.equal(app.requests.length, 0);
 });
 
+test('작업창에서 예시를 바로 실행하고 새 입력을 넣으면 이전 결과를 숨긴다', t => {
+  const app = createApp(t);
+  const empty = app.get('empty-results');
+  empty.querySelector('[data-start-example]').click();
+  assert.equal(empty.hidden, true);
+  assert.match(app.get('result-summary').textContent, /코드 단서 8개/);
+  app.edit('source-code', simpleForm);
+  assert.equal(empty.hidden, false);
+  assert.equal(app.get('report').hidden, true);
+});
+
+test('같은 입력을 재점검하면 동의서 편집을 유지하고 다른 예시나 새 입력에는 넘기지 않는다', t => {
+  const app = createApp(t);
+  app.startDiary();
+  app.get('consent-details').open = true;
+  app.edit('consent-items', '이메일\n일기 본문');
+  app.edit('consent-purpose', '일기 작성과 조회');
+  app.edit('consent-retention', '탈퇴 시까지');
+  app.edit('consent-refusal', '없음');
+  const edited = app.get('consent-preview').value;
+  app.get('scan').click();
+  assert.equal(app.get('consent-preview').value, edited);
+  assert.equal(app.get('consent-details').open, true);
+  app.get('example-after').click();
+  assert.equal(app.get('consent-purpose').value, '');
+  assert.doesNotMatch(app.get('consent-preview').value, /일기 본문|탈퇴 시까지/);
+
+  app.edit('source-code', simpleForm);
+  app.get('scan').click();
+  app.edit('consent-purpose', '예약 확인');
+  app.get('scan').click();
+  assert.equal(app.get('consent-purpose').value, '예약 확인');
+  app.edit('source-code', '<input name="email">');
+  app.get('scan').click();
+  assert.equal(app.get('consent-purpose').value, '');
+  assert.equal(app.get('consent-items').value, '이메일');
+});
+
+test('비교에서 빠진 파일명과 안내 파일 내용 미검증을 구분해 표시한다', async t => {
+  const app = createApp(t);
+  app.pickFiles({ name: 'old.js', size: 15, text: async () => 'const n = 1;' });
+  await onNextTurn();
+  app.edit('source-code', simpleForm);
+  app.get('scan').click();
+  app.get('keep-baseline').click();
+  app.get('file-list').querySelector('button').click();
+  app.get('scan').click();
+  assert.match(app.get('delta-detail').textContent, /빠진 파일.*old\.js/);
+  app.startDiary();
+  app.get('example-after').click();
+  assert.match(app.get('delta-detail').textContent, /문서 내용은 확인하지/);
+  assert.doesNotMatch(app.get('delta-detail').textContent, /old\.js/);
+});
+
+test('동의서 초안 복사 시 비어 있는 항목 수를 알리고 모두 입력하면 경고를 지운다', async t => {
+  const app = createApp(t);
+  app.startDiary();
+  app.edit('consent-purpose', '일기 저장');
+  app.get('consent-copy').click();
+  await onNextTurn();
+  assert.match(app.get('consent-copy-status').textContent, /확인이 필요한 항목이 2개/);
+  app.edit('consent-retention', '탈퇴 시까지');
+  app.edit('consent-refusal', '없음');
+  app.get('consent-copy').click();
+  await onNextTurn();
+  assert.equal(app.get('consent-copy-status').textContent, '초안을 복사했습니다.');
+});
+
 test('동의서 초안은 AI 수집 근거를 추가하고 운영자 편집과 내부 근거를 구분한다', async t => {
   const app = createApp(t, { fetch: () => sampleAiResult() });
   app.startDiary();
@@ -272,4 +414,38 @@ test('동의서 초안은 AI 수집 근거를 추가하고 운영자 편집과 �
   app.get('scan').click();
   assert.equal(app.get('consent-evidence-empty').hidden, false);
   assert.match(app.get('consent-preview').value, /수집 항목: 확인 필요/);
+});
+
+test('AI 점검 뒤 JSON 리포트에는 코드 인용과 자유 문구를 제외하고 위치와 분류만 저장한다', async t => {
+  const quote = 'const { email } = req.body;';
+  const metadata = { kind: 'collection', item: '이메일', path: '붙여넣은 코드', line: 1, destination: '', confidence: 'high' };
+  const app = createApp(t, { fetch: () => jsonResponse({
+    findings: [{ ...metadata, quote, reason: quote, action: quote, source: quote }],
+    counts: { collection: 1 },
+  }) });
+  app.edit('source-code', quote);
+  app.get('scan').click();
+  app.get('ai-check').click();
+  await onNextTurn();
+  app.get('save-report').click();
+  const text = await app.downloads[0].text();
+  assert.deepEqual(JSON.parse(text).aiFindings, [metadata]);
+  assert.equal(text.includes(quote), false);
+  assert.equal(app.get('ai-findings').querySelector('.quote').textContent, quote);
+});
+
+test('AI만 찾은 단서는 같은 줄의 서로 다른 항목을 구분하고 규칙에 묶인 모든 줄과 항목 별칭을 대조한다', async t => {
+  const lines = ['const { email, password, studentNo } = req.body;', 'const backup = req.body.email;'];
+  const findings = [[1, '이메일'], [1, '인증 정보'], [1, '식별번호'], [2, '이메일']].map(([line, item]) => ({
+    kind: 'collection', item, path: '붙여넣은 코드', line, quote: lines[line - 1], confidence: 'high',
+  }));
+  const app = createApp(t, { fetch: () => jsonResponse({ findings, counts: { collection: findings.length } }) });
+  app.edit('source-code', lines.join('\n'));
+  app.get('scan').click();
+  app.get('ai-check').click();
+  await onNextTurn();
+  assert.match(app.get('ai-summary').textContent, /규칙 점검에 없던 단서 1개/);
+  const tags = app.get('ai-findings').querySelectorAll('.tag-new');
+  assert.equal(tags.length, 1);
+  assert.match(tags[0].closest('h4').textContent, /식별번호/);
 });

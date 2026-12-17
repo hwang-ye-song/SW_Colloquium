@@ -45,6 +45,54 @@ test('relative requests and commented-out examples do not count as external call
   assert.equal(report.findings.length, 0);
 });
 
+test('moving the diary URL into a constant keeps the same transfer and points to the call', () => {
+  const revised = handler.replace('await fetch("https://model.example/api/summary",',
+    'const url = "https://model.example/api/summary";\nawait fetch(url,');
+  const before = analyze([form, source('app.js', handler)]);
+  const after = analyze([form, source('app.js', revised)]);
+  assert.equal(compare(before, after).unchanged.length, 8);
+  assert.equal(after.findings.find(item => item.kind === 'transfer').line, 4);
+});
+
+test('a constant destination exposes only the host and does not count as a payload field', () => {
+  const report = analyze([source('server.ts', `const address = 'http://u:secret@api.example/save?k=private-token';
+    axios.post(address, { email });
+    fetch(address);`)]);
+  const sent = report.findings.filter(item => item.kind === 'transfer');
+  assert.deepEqual(sent.map(item => [item.destination, item.field]), [['api.example', 'email'], ['api.example', 'unknown']]);
+  assert.doesNotMatch(JSON.stringify(report) + promptFor(report.findings), /private-token|secret/);
+});
+
+test('a dynamic path still has a known literal host, but a dynamic host is not inferred', () => {
+  const report = analyze([source('app.js', 'fetch(`https://api.example/${id}`); fetch(`https://${host}/save`);')]);
+  assert.deepEqual(report.findings.map(item => item.destination), ['api.example']);
+});
+
+test('unresolved, shadowed, commented or unrelated destinations are not inferred', () => {
+  for (const code of [
+    'const url = "/save"; fetch(url);',
+    'const url = "https://api.example" + suffix; fetch(url);',
+    'const url = `https://${host}/save`; fetch(url);',
+    'fetch(url); const url = "https://api.example";',
+    'const url = "https://api.example"; fetch(other); fetch(url + path);',
+    'const url = "https://api.example"; function save(url) { fetch(url); }',
+    'const url = "https://api.example"; const save = (url) => fetch(url);',
+    'const url = "https://api.example"; { const url = "/save"; fetch(url); }',
+    'const url = "https://api.example"; // fetch(url);',
+    'const url = "https://api.example"; console.log("fetch(url)");',
+    'start(); // const url = "https://api.example";\nfetch(url);',
+  ]) {
+    const report = analyze([source('one.js', code), source('two.js', 'fetch(url);')]);
+    assert.equal(report.counts.transfer, 0, code);
+  }
+});
+
+test('line wrapping request destructuring keeps the fields and locates each one', () => {
+  const report = analyze([source('app.js', 'const {\n  email: address,\n  journal,\n} = await request.json();')]);
+  const fields = report.findings.filter(item => item.kind === 'collection');
+  assert.deepEqual(fields.map(item => [item.field, item.line]), [['email', 2], ['freeform', 3]]);
+});
+
 test('blank lines do not change a comparison fingerprint', () => {
   const before = analyze([source('app.js', handler)]);
   const after = analyze([source('app.js', '\n\n' + handler)]);
